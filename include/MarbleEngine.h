@@ -33,6 +33,7 @@ public:
 
     bool addMarble(float x, float y, RGB color);
     void setGravity(float gx, float gy);
+    void setDrag(float drag);
     void update(float dt);
     int getMarbleCount() const ;
     const Marble& getMarble(int index) const;
@@ -52,7 +53,7 @@ private:
     Marble marbles_[MAX_MARBLES];
     int marbleCount_ = 0;
 
-    static constexpr float DRAG = 0.5f;
+    float drag_ = 0.5f;
     static constexpr float MIN_VELOCITY = 0.1f;
     static constexpr float MAX_VELOCITY = 75.0f;
     float gravityX_ = 0.0f;

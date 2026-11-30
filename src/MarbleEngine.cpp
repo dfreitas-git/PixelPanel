@@ -101,6 +101,10 @@
         gravityY_ = gy;
     }
 
+    void MarbleEngine::setDrag(float drag) {
+        drag_ = drag;
+    }
+
     void MarbleEngine::update(float dt) {
         for (int i = 0; i < marbleCount_; i++) {
             updateMarble(i, dt);
@@ -116,7 +120,7 @@
         m.vy += gravityY_ * dt;
     
         // Apply drag
-        float damping = expf(-DRAG * dt);
+        float damping = expf(-drag_ * dt);
         m.vx *= damping;
         m.vy *= damping;
     
