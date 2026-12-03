@@ -35,13 +35,10 @@ private:
     struct Character {
         float x;
         float y;
-
         const CharacterSprites::Animation* animation;
-
         uint8_t frameIndex;
         uint32_t lastFrameMs;
-
-        RGB color;
+        RGB colors[10] = {};
     };
 
     Character characters_[2];
@@ -62,7 +59,7 @@ private:
     uint16_t charMovePeriod_ = 50;
     uint32_t lastCharUpdateMs_ = 0;
 
-    template<size_t H, size_t W>
-    void drawSprite(PixelFramebuffer& fb, int x, int y, const char (&sprite)[H][W], RGB color);
+    template<size_t H, size_t W, size_t N>
+    void drawSprite(PixelFramebuffer& fb, int x, int y, const char (&sprite)[H][W], const RGB (&colors)[N]);
 
 };
