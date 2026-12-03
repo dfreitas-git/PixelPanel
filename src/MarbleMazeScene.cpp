@@ -45,7 +45,8 @@ void MarbleMazeScene::onSingleClick() {
 
 
 //########################################################################
-//  Draw the maze as as ascii map with the following characters used to mark the cells:
+//  Read the maze from the ascii map with the following characters used to 
+//  mark the cells:
 //    #	Wall
 //    .	Open space
 //    S	Starting location
@@ -88,66 +89,6 @@ void MarbleMazeScene::loadMaze( const char (*maze)[COLUMNS + 1]) {
     }
 }
 
-void MarbleMazeScene::dumpMaze() const {
-
-    for (int y = ROWS - 1; y >= 0; y--) {
-
-        Serial.print("\"");
-
-        for (int x = 0; x < COLUMNS; x++) {
-
-            char ch = '.';
-
-            if (marbleEngine_.isObstacle(x, y))
-                ch = '#';
-            else if (getCell(x, y) == CellType::DropHole)
-                ch = 'H';
-            else if (getCell(x, y) == CellType::Finish)
-                ch = 'F';
-            else if (x == marbleStartX_ && y == marbleStartY_)
-                ch = 'S';
-
-            Serial.print(ch);
-        }
-
-        Serial.println("\",");
-    }
-}
-
-//########################################################################
-//  Draw line obstruction. Horz/Vert, single width, lines only
-//########################################################################
-void MarbleMazeScene::drawLine(int pt0X, int pt0Y, int pt1X, int pt1Y) {
-
-  int minX, minY, maxX, maxY;
-  if(pt0X > pt1X) {
-    minX=pt1X;
-    maxX=pt0X;
-  } else {
-    minX=pt0X;
-    maxX=pt1X;
-  }
-  if(pt0Y > pt1Y) {
-    minY=pt1Y;
-    maxY=pt0Y;
-  } else {
-    minY=pt0Y;
-    maxY=pt1Y;
-  }
-  
-  // Vertical line
-  if(minX == maxX) {
-    for(int row = minY; row <= maxY; row++) {
-        marbleEngine_.setObstacle(minX,row);
-    }
-  // Horizontal line
-  } else {
-    for (int col = minX; col <= maxX; col++) {
-          marbleEngine_.setObstacle(col,minY);
-    }
-  }
-}
-
 void MarbleMazeScene::clearBoardCells() {
     for (int y=0; y< ROWS; y++) {
         for (int x=0; x< COLUMNS; x++) {
@@ -163,11 +104,10 @@ MarbleMazeScene::CellType MarbleMazeScene::getCell(int x, int y) const {
     return boardCells_[y][x];
 }
 
-
 void MarbleMazeScene::processPose(const WandPacket& packet) {
 
     // So we don't apply board angle around neutral wand position
-    float fbAngle = -applyDeadband(packet.pitch);
+    float fbAngle = applyDeadband(packet.pitch);
     float lrAngle = applyDeadband(packet.roll);
 
     float gx = GRAVITY * sinf(lrAngle);

@@ -14,6 +14,7 @@
     Single click while in a maze scene will rotate you to a new maze.
     Single click while in the resutls or gameOver screen will restart the current maze over.
 
+    See mazes.h for software architecture diagram
 */
 
 class MarbleMazeScene : public Scene {
@@ -78,8 +79,6 @@ private:
     void renderScore(PixelFramebuffer& fb);
     void renderGameOver(PixelFramebuffer& fb);
     void loadMaze( const char (*maze)[COLUMNS + 1]);
-    void dumpMaze() const ;
-    void drawLine(int pt0X, int pt0Y, int pt1X, int pt1Y);
     void drawCentered(PixelFramebuffer& fb, const char* text, int y, RGB color);
 
 };

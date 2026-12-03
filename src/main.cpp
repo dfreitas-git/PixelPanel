@@ -63,6 +63,7 @@ dlf  9/22/2026
 #include "PixelMarblesScene.h"
 #include "MarbleEngine.h"
 #include "MarbleMazeScene.h"
+#include "BeeScene.h"
 
 
 PanelRadio panelRadio;
@@ -85,10 +86,13 @@ FireworksScene fireworksScene(gAnim);
 CheckerBoardScene checkerBoardScene(gAnim);
 EyeballScene eyeballScene(gAnim);
 Pacman1Scene pacman1Scene(gAnim);
+
+// These are new scenes that live in the PixelPanel directory
 ReflectingPondScene reflectingPondScene;
 OscilloscopeScene oscilloscopeScene(gPrim);
 ArchimedeanSpiralScene archimedeanSpiralScene(gPrim);
 PixelMarblesScene pixelMarblesScene(gPrim);
+BeeScene beeScene(gPrim);
 
 // test scenes
 TestScene testScene(testPanel);
@@ -181,6 +185,7 @@ void setup() {
     panelController.addScene(archimedeanSpiralScene);
     panelController.addScene(fireworksScene);
     panelController.addScene(pixelMarblesScene);
+    panelController.addScene(beeScene);
 
     panelController.addGames(collidingPixelsScene);
     panelController.addGames(marshmallowRoastScene);
