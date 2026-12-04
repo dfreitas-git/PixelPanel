@@ -59,7 +59,4 @@ private:
     uint16_t charMovePeriod_ = 50;
     uint32_t lastCharUpdateMs_ = 0;
 
-    template<size_t H, size_t W, size_t N>
-    void drawSprite(PixelFramebuffer& fb, int x, int y, const char (&sprite)[H][W], const RGB (&colors)[N]);
-
 };

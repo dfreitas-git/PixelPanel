@@ -35,37 +35,13 @@ void BeeScene::updateAnimation() {
         }
     }
 }
-
-template<size_t H, size_t W, size_t N>
-void BeeScene::drawSprite(PixelFramebuffer& fb, int x, int y, 
-                          const char (&sprite)[H][W], const RGB (&colors)[N]) {
-    for (size_t row = 0; row < H; row++) {
-        for (size_t col = 0; col < W - 1; col++) {
-
-            // Decoding the ASCII digits 0-9 so just subtract the digit from "0" to get the offset
-            int index = sprite[row][col] - '0';
-
-            if (index >= 0 && index <= 9 &&
-                index < static_cast<int>(N)) {
-
-                graphics_.writePixel(
-                    fb.data(),
-                    x + static_cast<int>(col),
-                    y + static_cast<int>(H - 1 - row),
-                    colors[index]
-                );
-            }
-        }
-    }
-}
-
     
 void BeeScene::render(PixelFramebuffer& fb) {
     fb.clear();
     updateAnimation();
-    drawSprite(fb, roundf(characters_[0].x), roundf(characters_[0].y),
+    graphics_.drawSprite(fb.data(), roundf(characters_[0].x), roundf(characters_[0].y),
         *characters_[0].animation->frames[characters_[0].frameIndex], characters_[0].colors);
-    drawSprite(fb, roundf(characters_[1].x), roundf(characters_[1].y),
+    graphics_.drawSprite(fb.data(), roundf(characters_[1].x), roundf(characters_[1].y),
         *characters_[1].animation->frames[characters_[1].frameIndex], characters_[1].colors);
 }
 
