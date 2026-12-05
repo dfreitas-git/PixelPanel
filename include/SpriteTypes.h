@@ -17,3 +17,12 @@ namespace CharacterSprites {
         bool loop;
     };
 }
+
+namespace BackgroundSprites {
+
+    constexpr int WIDTH = 21;
+    constexpr int HEIGHT = 30;
+
+    using Sprite = char[HEIGHT][WIDTH + 1];
+
+}

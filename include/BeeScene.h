@@ -31,17 +31,24 @@ private:
         Running,
         Swatting
     };
-    
+
     struct Character {
-        float x;
-        float y;
-        const CharacterSprites::Animation* animation;
-        uint8_t frameIndex;
-        uint32_t lastFrameMs;
+        float x = 0.0f;
+        float y = 0.0f;
+        const CharacterSprites::Animation* animation = nullptr;
+        uint8_t frameIndex = 0;
+        uint32_t lastFrameMs = 0;
         RGB colors[10] = {};
     };
-
     Character characters_[2];
+    
+    struct Background {
+        float x = 0.0f;
+        float y = 0.0f;
+        const BackgroundSprites::Sprite* bgSprite = nullptr;
+        RGB colors[10] = {};
+    };
+    Background background_[9];
 
     struct Bee {
         bool active;
@@ -52,7 +59,38 @@ private:
         uint8_t targetCharacter;
     };
 
+    // For the background objects (everything placed in world coords)
+    // The "camera" is the 30x30 PixelPanel view into the world.
+    // cameraX_ is the right most origin of the view window.
+    static constexpr int WORLD_WIDTH = 120;
+    float cameraX_ = WORLD_WIDTH - COLUMNS;
+
+    int worldToScreenX(float worldX) const {
+        return static_cast<int>(roundf(cameraX_ - worldX));
+    }
+
+    enum class SceneryType {
+        Tree,
+        Rock,
+        Bush,
+        BeeNest,
+    };
+
+    struct SceneryObject {
+        int worldX;
+        int worldY;
+        SceneryType type;
+    };
+
+    static constexpr SceneryObject scenery[] = {
+        {  20, 3, SceneryType::Tree },
+        {  42, 3, SceneryType::Rock }
+    };
+
+
+    void resetScene() ;
     void initCharacters();
+    void initBackground();
 
     palette c_;
     GraphicsPrimitives& graphics_;
