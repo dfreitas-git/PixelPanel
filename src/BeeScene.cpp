@@ -32,7 +32,7 @@ void BeeScene::updateAnimation() {
         }
     }
 
-    cameraX_ = characters_[0].x - 10.0f;
+    cameraX_ = characters_[0].x + 5.0f;
     cameraX_ = constrain(cameraX_, float(COLUMNS - 1), float(WORLD_WIDTH - 1));
 
     // Once both characters walk off the left side of the screen, start over
@@ -44,6 +44,10 @@ void BeeScene::updateAnimation() {
 void BeeScene::render(PixelFramebuffer& fb) {
     fb.clear();
     updateAnimation();
+
+    // Draw the ground
+    graphics_.drawRect(fb.data(),0,0,COLUMNS-1,2,0,c_.mmDark);
+
 
     // Draw background objects.
     // Use range-based for loop (like foreach)
@@ -107,7 +111,7 @@ void BeeScene::initBackground() {
     bg->x = 40.0f;
     bg->y = 0.0f;
     bg->bgSprite = &BackgroundSprites::tree;
-    bg->colors[0] = c_.mmDark;
+    bg->colors[0] = c_.mmCharred;
     bg->colors[1] = c_.green32;
     bg->colors[2] = c_.green16;
 
@@ -133,7 +137,7 @@ void BeeScene::initBackground() {
     bg->x = 80.0f;
     bg->y = 0.0f;
     bg->bgSprite = &BackgroundSprites::tree;
-    bg->colors[0] = c_.mmDark;
+    bg->colors[0] = c_.mmCharred;
     bg->colors[1] = c_.green32;
     bg->colors[2] = c_.green16;
 
