@@ -2,6 +2,10 @@
 #include "BeeScene.h"
 #include "CharacterSprites.h"
 
+// C++11 requires an out-of-class definition for the character array
+// else we'll get a linker error
+constexpr char BeeScene::END_TEXT[];
+
 void BeeScene::begin() { 
      resetScene();
 }
@@ -12,15 +16,15 @@ void BeeScene::onSingleClick() {
 void BeeScene::processPose(const WandPacket& packet) {
 }
 
-void BeeScene::setAnimation( Character& ch, const CharacterSprites::Animation& animation) {
+void BeeScene::setAnimation( Character& ch, const CharacterSprites::Animation& animation, uint32_t now) {
     ch.animation = &animation;
     ch.frameIndex = 0;
-    ch.lastFrameMs = millis();
+    ch.lastFrameMs = now;
 }
 
-void BeeScene::setState(SceneState newState) {
+void BeeScene::setState(SceneState newState, uint32_t now) {
     state_ = newState;
-    stateStartMs_ = millis();
+    stateStartMs_ = now;
 }
 
 void BeeScene::updateAnimation() {
@@ -28,7 +32,10 @@ void BeeScene::updateAnimation() {
 
     switch (state_) {
         case SceneState::Walking:
-            updateWalking(now);
+            updateCharacterAnimations(now, true);
+            if (characters_[0].x >= nestTriggerX_+5) {
+                setState(SceneState::DisturbingNest, now);
+            }
             break;
 
         case SceneState::DisturbingNest:
@@ -40,11 +47,27 @@ void BeeScene::updateAnimation() {
             break;
 
         case SceneState::UnderAttack:
-            updateUnderAttack(now);
+            updateCharacterAnimations(now, false);
+            if (now - stateStartMs_ >= 2000) {
+                for (Character& ch : characters_) {
+                    setAnimation(ch, CharacterSprites::runAnimation, now);
+                }
+                setState(SceneState::Fleeing, now);
+            }
             break;
 
         case SceneState::Fleeing:
-            updateFleeing(now);
+            updateCharacterAnimations(now, true);
+            if (characters_[0].x >= 210.0) {
+                clearBees();
+                setAnimation(characters_[0],
+                    CharacterSprites::escapedAnimationA, now);
+
+                setAnimation(characters_[1],
+                    CharacterSprites::escapedAnimationB, now);
+
+                setState(SceneState::Escaped, now);
+            }
             break;
 
         case SceneState::Escaped:
@@ -75,11 +98,25 @@ void BeeScene::updateAnimation() {
         lastPhysicsMs_ = now;
     }
 
-    updateCharacterAnimations(now);
     updateCamera();
 }
 
-void BeeScene::updateCharacterAnimations(uint32_t now) {
+void BeeScene::updateCharacterAnimations( uint32_t now, bool moveCharacters) {
+    for (Character& ch : characters_) {
+        if (now - ch.lastFrameMs < ch.animation->framePeriodMs)
+            continue;
+
+        ch.lastFrameMs = now;
+
+        if (moveCharacters) 
+            ch.x++;
+
+        if (ch.frameIndex + 1 < ch.animation->frameCount) {
+            ++ch.frameIndex;
+        } else if (ch.animation->loop) {
+            ch.frameIndex = 0;
+        }
+    }
 }
 
 void BeeScene::updateBees(float dt) {
@@ -121,36 +158,13 @@ void BeeScene::updateCamera() {
     cameraX_ = constrain(cameraX_, float(COLUMNS - 1), float(WORLD_WIDTH - 1));
 }
 
-void BeeScene::updateWalking(uint32_t now) {
-
-    // Update the two walking stick figures
-    for(int i =0; i<2; i++) {
-        Character* ch = &characters_[i];
-    
-        if (now - ch->lastFrameMs >= ch->animation->framePeriodMs) {
-            ch->lastFrameMs = now;
-
-            ch->x++;
-    
-            if (characters_[0].x >= nestTriggerX_+5) {
-                setState(SceneState::DisturbingNest);
-            } else if (ch->frameIndex + 1 < ch->animation->frameCount) {
-                ch->frameIndex++;
-            } else if (ch->animation->loop) {
-                ch->frameIndex = 0;
-            }
-        }
-    }
-}
-
 void BeeScene::updateDisturbingNest(uint32_t now) {
 
-    for(int i =0; i<2; i++) {
-        Character* ch = &characters_[i];
-        setAnimation(*ch, CharacterSprites::standAnimation);
-        ch->frameIndex=0;
+    for (Character& ch : characters_) {
+        setAnimation(ch, CharacterSprites::standAnimation, now);
+        ch.frameIndex=0;
     }
-    setState(SceneState::BeesEmerging);
+    setState(SceneState::BeesEmerging, now);
     beesEmergingMs_ = now;
 }
 
@@ -164,66 +178,17 @@ void BeeScene::updateBeesEmerging(uint32_t now) {
     }
 
     if (now - stateStartMs_ >= 1500) {
-        setState(SceneState::UnderAttack);
-        setAnimation(characters_[0], CharacterSprites::jumpAnimation);
+        setState(SceneState::UnderAttack, now);
+        setAnimation(characters_[0], CharacterSprites::jumpAnimation, now);
         characters_[0].frameIndex=0;
-        setAnimation(characters_[1], CharacterSprites::swatAnimation);
+        setAnimation(characters_[1], CharacterSprites::swatAnimation, now);
         characters_[1].frameIndex=0;
-    }
-}
-
-void BeeScene::updateUnderAttack(uint32_t now) {
-    for(int i =0; i<2; i++) {
-        Character* ch = &characters_[i];
-    
-        if (now - ch->lastFrameMs >= ch->animation->framePeriodMs) {
-            ch->lastFrameMs = now;
-            if (ch->frameIndex + 1 < ch->animation->frameCount) {
-                ch->frameIndex++;
-            } else if (ch->animation->loop) {
-                ch->frameIndex = 0;
-            }
-        }
-    }
-    if (now - stateStartMs_ >= 2000) {
-        setState(SceneState::Fleeing);
-        for(int i =0; i<2; i++) {
-            Character& ch = characters_[i];
-            setAnimation(ch, CharacterSprites::runAnimation);
-            ch.frameIndex=0;
-        }
-    }
-}
-
-void BeeScene::updateFleeing(uint32_t now) {
-
-    // Update the two walking stick figures
-    for(int i =0; i<2; i++) {
-        Character* ch = &characters_[i];
-    
-        if (now - ch->lastFrameMs >= ch->animation->framePeriodMs) {
-            ch->lastFrameMs = now;
-            ch->x++;
-            if (characters_[0].x >= 210.0) {
-               setState(SceneState::Escaped); 
-               clearBees();
-            } else if (ch->frameIndex + 1 < ch->animation->frameCount) {
-                ch->frameIndex++;
-            } else if (ch->animation->loop) {
-                ch->frameIndex = 0;
-            }
-        }
     }
 }
 
 void BeeScene::updateEscaped(uint32_t now) {
-    if (now - stateStartMs_ >= scrollDurationMs_ + 1000) {
+    if (now - stateStartMs_ >= SCROLL_DURATION_MS + 1000) {
         resetScene();
-    } else {
-        setAnimation(characters_[0], CharacterSprites::escapedAnimationA);
-        characters_[0].frameIndex=0;
-        setAnimation(characters_[1], CharacterSprites::escapedAnimationB);
-        characters_[1].frameIndex=0;
     }
 }
 
@@ -270,6 +235,7 @@ void BeeScene::renderBees(PixelFramebuffer& fb) {
     }
 }
 
+
 void BeeScene::render(PixelFramebuffer& fb) {
 
     const uint32_t now = millis();
@@ -302,12 +268,10 @@ void BeeScene::render(PixelFramebuffer& fb) {
 
    renderBees(fb);
 
+
     if(state_ == SceneState::Escaped) {
-        constexpr uint32_t SCROLL_PERIOD_MS = 60;
-        const char* text = "WE SHOULDN'T HAVE GONE LEFT...";
         int x = COLUMNS - static_cast<int>((millis() - stateStartMs_) / SCROLL_PERIOD_MS);
-        graphics_.drawString( fb.data(), text, x, 22, c_.yellow, {0, 0, 0}); 
-        scrollDurationMs_ = (COLUMNS + strlen(text) * 6) * SCROLL_PERIOD_MS;
+        graphics_.drawString( fb.data(), END_TEXT, x, 22, c_.yellow, {0, 0, 0}); 
     }
 }
 
@@ -319,15 +283,15 @@ void BeeScene::drawCentered(PixelFramebuffer& fb, const char* text, int y, RGB c
 }
 
 void BeeScene::resetScene() {
-    setState(SceneState::Walking);
+    uint32_t now = millis();
+    setState(SceneState::Walking, now);
+    lastPhysicsMs_ = now;
+    lastRenderMs_ = now;
     nestTriggerX_ = 113.0f;
     initBackground();
     initCharacters();
     cameraX_ = COLUMNS-1;
     clearBees();
-    uint32_t now = millis();
-    lastPhysicsMs_ = now;
-    lastRenderMs_ = now;
 }
 
 void BeeScene::initCharacters() {

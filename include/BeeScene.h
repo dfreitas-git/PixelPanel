@@ -10,6 +10,7 @@
    the updateAnimation() method in BeeScene.cpp.
  */
 
+
 class BeeScene : public Scene {
 public:
     explicit BeeScene(GraphicsPrimitives& graphics) : graphics_(graphics) {}
@@ -89,6 +90,10 @@ private:
     GraphicsPrimitives& graphics_;
     float nestTriggerX_ = 0.0f;
 
+    static constexpr uint32_t SCROLL_PERIOD_MS = 60;
+    static constexpr char END_TEXT[] = "WE SHOULDN'T HAVE GONE LEFT...";
+    static constexpr uint32_t SCROLL_DURATION_MS = (COLUMNS + (sizeof(END_TEXT) - 1) * 6) * SCROLL_PERIOD_MS;
+
     int worldToScreenX(float worldX) const {
         return static_cast<int>(roundf(cameraX_ - worldX));
     }
@@ -97,13 +102,10 @@ private:
     void initCharacters();
     void initBackground();
     void updateAnimation();
-    void updateWalking(uint32_t now);
     void updateDisturbingNest(uint32_t now);
     void updateBeesEmerging(uint32_t now);
-    void updateUnderAttack(uint32_t now);
-    void updateFleeing(uint32_t now);
     void updateEscaped(uint32_t now);
-    void updateCharacterAnimations(uint32_t now);
+    void updateCharacterAnimations(uint32_t now, bool moveCharacters);
     void clearBees();
     bool addBee(float x, float y, RGB color);
     void aimBee(Bee& bee, float targetX, float targetY, float speed);
@@ -111,7 +113,7 @@ private:
     void renderBees(PixelFramebuffer& fb);
     void drawCentered(PixelFramebuffer& fb, const char* text, int y, RGB color);
     void updateCamera();
-    void setState(SceneState newState);
-    void setAnimation( Character& ch, const CharacterSprites::Animation& animation);
+    void setState(SceneState newState, uint32_t now);
+    void setAnimation( Character& ch, const CharacterSprites::Animation& animation, uint32_t now);
 
 };
