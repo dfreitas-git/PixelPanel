@@ -117,7 +117,7 @@
     
         // Apply acceleration
         m.vx += gravityX_ * dt;
-        m.vy += gravityY_ * dt;
+        m.vy -= gravityY_ * dt;  // Reversed the direction as it was more intutive on the vertical panel
     
         // Apply drag
         float damping = expf(-drag_ * dt);
