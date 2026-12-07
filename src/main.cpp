@@ -107,7 +107,7 @@ PanelMenu panelMenu(gPrim);
 
 constexpr uint16_t DIFFUSER_UPDATE_TIME = 200;  // ms between reading diffuser setting pot
 constexpr uint16_t BRIGHTNESS_UPDATE_TIME = 200;  // ms between reading brightness setting pot
-uint16_t lastDiffuserUpdate = 0;
+uint32_t lastDiffuserUpdate = 0;
 
 // Application coordinator: menu requests do not directly manipulate hardware.
 void applyMenuAction(const MenuAction& action)

@@ -49,12 +49,30 @@ void BeeScene::updateAnimation() {
 
         case SceneState::Escaped:
             updateEscaped(now);
+
+            // If the scene was reset during updateEscaped, then we shouldn't continue
+            // This was causing long stalls at the end of the animation because millis()
+            // Was set above upon entering updateAnimation, and when the Escaped state 
+            // timed out at 5-seconds and called resetScene().  That could cause the
+            // "now - lastPhysicsMs_" calculation below to underflow and the while loop
+            // would cycle through 200+ million cycles to catch up...
+            if (state_ == SceneState::Walking)
+                return;  
             break;
     }
 
-    while(now - lastPhysicsMs_ >= PHYSICS_PERIOD_MS) {
-            lastPhysicsMs_ += PHYSICS_PERIOD_MS;
-            updateBees(PHYSICS_PERIOD_MS/1000.0f);
+    // Additional protection on millis underflow.  Never allow an animation to lock
+    // out the processor having to catch up on an arbitrarily large backlog.
+    constexpr int MAX_CATCHUP_STEPS = 5;
+    int steps = 0;
+
+    while(now - lastPhysicsMs_ >= PHYSICS_PERIOD_MS && steps < MAX_CATCHUP_STEPS) {
+        lastPhysicsMs_ += PHYSICS_PERIOD_MS;
+        updateBees(PHYSICS_PERIOD_MS / 1000.0f);
+        ++steps;
+    }
+    if (now - lastPhysicsMs_ >= PHYSICS_PERIOD_MS) {
+        lastPhysicsMs_ = now;
     }
 
     updateCharacterAnimations(now);
@@ -65,26 +83,35 @@ void BeeScene::updateCharacterAnimations(uint32_t now) {
 }
 
 void BeeScene::updateBees(float dt) {
-    static int count=0;
     for(int i=0; i < beeCount_; i++) {
 
         // Change bee direction slowly so they look more natural
         Bee* b = &bees_[i];
-        if(millis() - b->lastDirectionChangeMs > 25) {
 
-            // Throw some random direction changes into the bee path 
-            b->x += b->vx * dt + float(random(-10,10)/10.0);
-            b->y += b->vy * dt + float(random(-10,10)/10.0);
-    
-            // if the bee wandered too far away from the character, vector it back 
-            Character* ch = &characters_[b->targetCharacter];
-            float dx = ch->x - b->x;
-            float dy = ch->y - b->y;
-            float distance = sqrtf(dx * dx + dy * dy);
-            if(distance  > CharacterSprites::WIDTH) {
-                aimBee(*b,ch->x - CharacterSprites::WIDTH/2, ch->y + CharacterSprites::HEIGHT/2 + 4, 70); 
-            }
-            b->lastDirectionChangeMs=millis();
+        b->x += b->vx * dt;
+        b->y += b->vy * dt;
+
+        // Throw some random position changes into the bee path 
+        uint32_t now = millis();
+        if (now - b->lastDirectionChangeMs >= 25) {
+            b->x += random(-10, 10) / 10.0f;
+            b->y += random(-10, 10) / 10.0f;
+            b->lastDirectionChangeMs = now;
+        }
+
+        // if the bee wandered too far away from the character, vector it back 
+        const Character& ch = characters_[b->targetCharacter];
+
+        const float centerX = ch.x - CharacterSprites::WIDTH / 2;
+        const float centerY = ch.y + CharacterSprites::HEIGHT / 2 + 4;
+
+        const float dx = centerX - b->x;
+        const float dy = centerY - b->y;
+        
+        constexpr float SWARM_RADIUS = 7.0f;
+        
+        if (dx * dx + dy * dy > SWARM_RADIUS * SWARM_RADIUS) {
+            aimBee(*b, centerX, centerY, 35.0f);
         }
     }
 }
@@ -92,11 +119,6 @@ void BeeScene::updateBees(float dt) {
 void BeeScene::updateCamera() {
     cameraX_ = characters_[0].x + 5.0f;
     cameraX_ = constrain(cameraX_, float(COLUMNS - 1), float(WORLD_WIDTH - 1));
-
-    // Once both characters walk off the left side of the screen, start over
-    if (characters_[0].x >= WORLD_WIDTH + CharacterSprites::WIDTH && characters_[1].x >= WORLD_WIDTH + CharacterSprites::WIDTH) {
-        resetScene();
-    }
 }
 
 void BeeScene::updateWalking(uint32_t now) {
@@ -133,14 +155,14 @@ void BeeScene::updateDisturbingNest(uint32_t now) {
 }
 
 void BeeScene::updateBeesEmerging(uint32_t now) {
-    if(now - beesEmergingMs_ >  BEE_SPAWN_RATE_MS) {
+
+    if (beeCount_ < MAX_BEES && now - beesEmergingMs_ >= BEE_SPAWN_RATE_MS) {
         beesEmergingMs_ = now;
-        if(beeCount_ == MAX_BEES) {
-            return;
-        }
-        Background* bg = &background_[9];
-        addBee(bg->x-BackgroundSprites::WIDTH/2, bg->y+3, c_.yellow);
+
+        const Background& bg = background_[9];
+        addBee(bg.x - BackgroundSprites::WIDTH / 2, bg.y + 3, c_.yellow);
     }
+
     if (now - stateStartMs_ >= 1500) {
         setState(SceneState::UnderAttack);
         setAnimation(characters_[0], CharacterSprites::jumpAnimation);
@@ -235,7 +257,7 @@ bool BeeScene::addBee(float x, float y, RGB color) {
     b.lastDirectionChangeMs = millis();
 
     // Get the assigned characters location so we can aim the bee there
-    Character ch = characters_[b.targetCharacter];
+    const Character& ch = characters_[b.targetCharacter];
     aimBee(b,ch.x - CharacterSprites::WIDTH/2, ch.y + CharacterSprites::HEIGHT/2 + 4, 15); 
     beeCount_++;
 

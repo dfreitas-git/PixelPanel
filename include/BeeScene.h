@@ -5,11 +5,9 @@
 #include "SpriteTypes.h"
 #include "graphicsPrimitives.h"
 
-/* Class that implements a simple Archimedean Sprial drawing.
-   The speed of drawing will be controlled with roll, the shape will be 
-   controlled with pitch.  There is a "onSingleClick()" mode switch that 
-   will draw the advancing color always in one contunious direction or 
-   have it bounce back and forth (reverse mode).
+/* Class that implements a hiking animation ending with stepping on a bee nest.
+   Characters are drawn in the CharacterSprites.h file and controlled via 
+   the updateAnimation() method in BeeScene.cpp.
  */
 
 class BeeScene : public Scene {
@@ -23,14 +21,6 @@ public:
     int preferredDiffuserPosition() const override { return 0; }
 
 private:
-    enum class Action {
-        Idle,
-        Walking,
-        Startled,
-        Running,
-        Swatting
-    };
-
     enum class SceneState {
         Walking,
         DisturbingNest,
@@ -74,9 +64,8 @@ private:
         float y = 0.0f;
         float vx = 0.0f;
         float vy = 0.0f;
-        bool active = false;
         RGB color = {255,150,0};  //yellow
-        uint8_t targetCharacter = 0;;
+        uint8_t targetCharacter = 0;
         uint32_t lastDirectionChangeMs = 0;
     };
 
@@ -93,28 +82,8 @@ private:
     static constexpr int WORLD_WIDTH = 300;
     float cameraX_ = WORLD_WIDTH - COLUMNS;
 
-    enum class SceneryType {
-        Tree,
-        Rock,
-        Bush,
-        BeeNest,
-    };
-
-    struct SceneryObject {
-        int worldX;
-        int worldY;
-        SceneryType type;
-    };
-
-    static constexpr SceneryObject scenery[] = {
-        {  20, 3, SceneryType::Tree },
-        {  42, 3, SceneryType::Rock }
-    };
-
     palette c_;
     GraphicsPrimitives& graphics_;
-    uint16_t charMovePeriod_ = 50;
-    uint32_t lastCharUpdateMs_ = 0;
     float nestTriggerX_ = 0.0f;
 
     int worldToScreenX(float worldX) const {
