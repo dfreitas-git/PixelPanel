@@ -217,7 +217,7 @@ void BeeScene::updateFleeing(uint32_t now) {
 }
 
 void BeeScene::updateEscaped(uint32_t now) {
-    if (now - stateStartMs_ >= 5000) {
+    if (now - stateStartMs_ >= scrollDurationMs_ + 1000) {
         resetScene();
     } else {
         setAnimation(characters_[0], CharacterSprites::escapedAnimationA);
@@ -301,9 +301,14 @@ void BeeScene::render(PixelFramebuffer& fb) {
     }
 
    renderBees(fb);
-   if(state_ == SceneState::Escaped) {
-       drawCentered(fb,"OUCH!",22,c_.yellow);
-   }
+
+    if(state_ == SceneState::Escaped) {
+        constexpr uint32_t SCROLL_PERIOD_MS = 60;
+        const char* text = "WE SHOULDN'T HAVE GONE LEFT...";
+        int x = COLUMNS - static_cast<int>((millis() - stateStartMs_) / SCROLL_PERIOD_MS);
+        graphics_.drawString( fb.data(), text, x, 22, c_.yellow, {0, 0, 0}); 
+        scrollDurationMs_ = (COLUMNS + strlen(text) * 6) * SCROLL_PERIOD_MS;
+    }
 }
 
 void BeeScene::drawCentered(PixelFramebuffer& fb, const char* text, int y, RGB color) {

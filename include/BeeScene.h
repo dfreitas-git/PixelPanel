@@ -39,6 +39,9 @@ private:
     static constexpr uint32_t RENDER_PERIOD_MS = 20;
     uint32_t lastRenderMs_ = 0;
 
+    // How long it takes to display final scrolling text for the scene
+    uint32_t scrollDurationMs_ = 0;  
+
     struct Character {
         float x = 0.0f;
         float y = 0.0f;
@@ -70,7 +73,7 @@ private:
     };
 
     // Bee "particles"
-    static constexpr int MAX_BEES = 40;
+    static constexpr int MAX_BEES = 30;
     Bee bees_[MAX_BEES];
     int beeCount_ = 0;
     uint32_t beesEmergingMs_ = 0;

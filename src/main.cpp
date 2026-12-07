@@ -237,8 +237,14 @@ void loop() {
                 MenuAction action = panelMenu.push(panelController);
                 applyMenuAction(action);
             }
+
         } else if (hasEvent && event.gesture == WandGesture::ButtonDouble) {
+
+            if (panelMenu.isRunningScene()) {
+                panelController.deactivateScene();
+            }
             panelMenu.pop();
+
         } else if (hasEvent && panelMenu.isRunningScene()) {
             panelController.processGesture(event);
         }

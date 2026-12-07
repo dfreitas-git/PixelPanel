@@ -4,15 +4,12 @@
 
 namespace {
     // Five characters maximum per item for the 30x30 display.
-    //const char* const MAIN_ITEMS[]  = { "SCENE", "SETUP", "TEST", "GAMES" };
     const char* const MAIN_ITEMS[]  = { "SCENE", "GAMES", "SETUP", "TEST"};
+
     // These two lists are placeholders for future action handling.
     const char* const PANEL_ITEMS[] = { "BRITE", "DIFFO" };
     const char* const TEST_ITEMS[]  = {
         "CORNR", "ROWS", "COLS", "BAND", "COLOR", "PIXEL", "DIAG"
-    };
-    const char* const GAMES_ITEMS[]  = {
-        "SMASH"
     };
 
     constexpr uint8_t MAIN_COUNT  = sizeof(MAIN_ITEMS)  / sizeof(MAIN_ITEMS[0]);
@@ -129,7 +126,7 @@ MenuAction PanelMenu::push(const PanelController& controller) {
             resetNavigation();
         }
     } else if (currentPage == MenuPage::Games) {
-        if (page.selectedIndex < controller.getSceneCount()) {
+        if (page.selectedIndex < controller.getGamesCount()) {
             action.type = MenuActionType::SelectGames;
             action.value = page.selectedIndex;
             currentView = MenuView::Scene;

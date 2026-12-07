@@ -15,6 +15,10 @@ void PanelController::addGames(Scene& game) {
         games[gamesCount++] = &game;
 }
 
+void PanelController::deactivateScene() {
+    activeScene = nullptr;
+}
+
 void PanelController::selectScene(uint8_t index)
 {
     if (index >= sceneCount)

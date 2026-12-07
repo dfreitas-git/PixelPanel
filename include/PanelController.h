@@ -18,8 +18,8 @@ public:
     void processPose(const WandPacket& packet);
     void processGesture(const GestureEvent& event);
 
+    void deactivateScene();
     void renderScene(PixelFramebuffer& framebuffer);
-    void renderGames(PixelFramebuffer& framebuffer);
 
     uint8_t getSceneCount() const { return sceneCount; }
     uint8_t getActiveSceneIndex() const { return activeSceneIndex; }
