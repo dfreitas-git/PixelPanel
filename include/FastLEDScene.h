@@ -36,17 +36,16 @@ private:
     static const int RENDER_PERIOD_MS = 20;
     uint32_t lastRenderMs_ = 0;
 
-    static constexpr int NUM_LEDS = ROWS* COLUMNS;
+    static constexpr int WIDTH = COLUMNS;
+    static constexpr int HEIGHT = ROWS;
+    static constexpr int NUM_LEDS = WIDTH * HEIGHT;
 
-    CRGB leds_[NUM_LEDS];
-
+    CRGB leds[NUM_LEDS];
+    
     static uint16_t XY(uint8_t x, uint8_t y) {
-        return y * COLUMNS + x;
+        return y * WIDTH + x;
     }
 
-    //void renderNoise(PixelFramebuffer& fb, uint32_t now);
-    //void renderPlasma(PixelFramebuffer& fb, uint32_t now);
-    //void renderRainbow(PixelFramebuffer& fb, uint32_t now);
     void renderNoise();
     void renderPlasma();
     void renderRainbow();

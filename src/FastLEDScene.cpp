@@ -34,7 +34,7 @@ void FastLEDScene::updateAnimation() {
 void FastLEDScene::copyToFramebuffer(PixelFramebuffer& fb) {
     for (int y = 0; y < ROWS; ++y) {
         for (int x = 0; x < COLUMNS; ++x) {
-            const CRGB& color = leds_[XY(x, y)];
+            const CRGB& color = leds[XY(x, y)];
             fb.setPixel(x, y, color.r, color.g, color.b);
         }
     }
@@ -57,7 +57,7 @@ void FastLEDScene::renderNoise() {
             );
 
             CRGB color = CHSV(noise, 255, 150);
-            leds_[XY(x, y)] = color;
+            leds[XY(x, y)] = color;
         }
     }
 }
