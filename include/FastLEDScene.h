@@ -25,7 +25,7 @@ public:
 private:
     enum class Effect {
         Noise,
-        Plasma,
+        FireMatrix,
         Rainbow,
         Count
     };
@@ -46,8 +46,9 @@ private:
         return y * WIDTH + x;
     }
 
+
     void renderNoise();
-    void renderPlasma();
+    void renderFireMatrix();
     void renderRainbow();
 
     void copyToFramebuffer(PixelFramebuffer& framebuffer);

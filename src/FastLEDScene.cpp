@@ -8,8 +8,8 @@ int FastLEDScene::preferredDiffuserPosition() const {
         case Effect::Noise:
             return 70;
 
-        case Effect::Plasma:
-            return 50;
+        case Effect::FireMatrix:
+            return 30;
 
         case Effect::Rainbow:
             return 20;
@@ -62,7 +62,7 @@ void FastLEDScene::renderNoise() {
     }
 }
 
-void FastLEDScene::renderPlasma() {
+void FastLEDScene::renderFireMatrix() {
 }
 
 void FastLEDScene::renderRainbow() {
@@ -74,8 +74,8 @@ void FastLEDScene::render(PixelFramebuffer& framebuffer) {
             renderNoise();
             break;
 
-        case Effect::Plasma:
-            renderPlasma();
+        case Effect::FireMatrix:
+            renderFireMatrix();
             break;
 
         case Effect::Rainbow:
