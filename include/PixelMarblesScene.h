@@ -49,7 +49,7 @@ private:
     static_assert(NUM_MARBLES <= MarbleEngine::getMaxMarbles(),
               "Scene marble count exceeds engine capacity");
 
-    RGB marbleColors_[5] = {c_.red, c_.green, c_.blue, c_.yellow, c_.purple};
+    MyRGB marbleColors_[5] = {c_.red, c_.green, c_.blue, c_.yellow, c_.purple};
     static constexpr float MAX_TILT = PI / 6.0f;
     static constexpr float TILT_DEADBAND = 3.0f * PI / 180.0f;
     float applyDeadband(float angle) const;

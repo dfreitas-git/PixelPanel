@@ -64,6 +64,7 @@ dlf  9/22/2026
 #include "MarbleEngine.h"
 #include "MarbleMazeScene.h"
 #include "BeeScene.h"
+#include "FastLEDScene.h"
 
 
 PanelRadio panelRadio;
@@ -93,6 +94,9 @@ OscilloscopeScene oscilloscopeScene(gPrim);
 ArchimedeanSpiralScene archimedeanSpiralScene(gPrim);
 PixelMarblesScene pixelMarblesScene(gPrim);
 BeeScene beeScene(gPrim);
+
+// These are based on fastLED library
+FastLEDScene fastLEDScene(gAnim);
 
 // test scenes
 TestScene testScene(testPanel);
@@ -186,6 +190,7 @@ void setup() {
     panelController.addScene(fireworksScene);
     panelController.addScene(pixelMarblesScene);
     panelController.addScene(beeScene);
+    panelController.addScene(fastLEDScene);
 
     panelController.addGames(collidingPixelsScene);
     panelController.addGames(marshmallowRoastScene);

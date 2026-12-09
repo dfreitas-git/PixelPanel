@@ -22,7 +22,7 @@ public:
         float y = 0;
         float vx = 0;
         float vy = 0;
-        RGB color;
+        MyRGB color;
     };
 
     void reset();
@@ -31,7 +31,7 @@ public:
     bool setObstacle(int x, int y);
     bool isObstacle(int x, int y) const;
 
-    bool addMarble(float x, float y, RGB color);
+    bool addMarble(float x, float y, MyRGB color);
     void setGravity(float gx, float gy);
     void setDrag(float drag);
     void update(float dt);

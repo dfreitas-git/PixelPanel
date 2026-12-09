@@ -34,7 +34,7 @@ private:
         float phase;
         float amplitude;
         float zeroPosition;
-        RGB color;
+        MyRGB color;
     };
 
     palette c_;

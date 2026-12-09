@@ -313,7 +313,7 @@ void CollidingPixelsScene::processGesture(const GestureEvent& event) {
     }
 }
 
-void CollidingPixelsScene::drawCentered(PixelFramebuffer& fb, const char* text, int y, RGB color) {
+void CollidingPixelsScene::drawCentered(PixelFramebuffer& fb, const char* text, int y, MyRGB color) {
     // Existing font occupies 6 columns per character.
     int len = 0;
     while (text[len] != '\0') ++len;

@@ -92,7 +92,7 @@ void PixelOutput::show(const PixelFramebuffer &framebuffer, uint8_t brightnessSc
 
             mapPixel(x, y, channel, ledIndex);
 
-            RGB pixel = framebuffer.getPixel(x, y);
+            MyRGB pixel = framebuffer.getPixel(x, y);
 
             uint16_t byteIndex = ledIndex * 3;
 

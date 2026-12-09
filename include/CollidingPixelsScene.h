@@ -39,7 +39,7 @@ private:
 
     struct Pixel { 
         float x, y; 
-        RGB color; 
+        MyRGB color; 
     };
 
     struct Round { 
@@ -102,5 +102,5 @@ private:
     static float reflected(float position, float maximum);
     float distance() const;
     void finishRound(bool attempted);
-    void drawCentered(PixelFramebuffer& fb, const char* text, int y, RGB color);
+    void drawCentered(PixelFramebuffer& fb, const char* text, int y, MyRGB color);
 };

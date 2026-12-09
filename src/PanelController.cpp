@@ -73,9 +73,7 @@ void PanelController::renderScene(PixelFramebuffer& framebuffer) {
 }
 
 int PanelController::getSceneDiffuserPosition() const {
-    return activeScene
-        ? activeScene->preferredDiffuserPosition()
-        : 10;
+    return activeScene ? activeScene->preferredDiffuserPosition() : 10;
 }
 
 void PanelController::sampleBrightnessPot() {

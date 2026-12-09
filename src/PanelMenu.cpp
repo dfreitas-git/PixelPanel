@@ -271,9 +271,9 @@ void PanelMenu::renderValue(PixelFramebuffer& framebuffer)
         snprintf(valueString, sizeof(valueString), "%d", value);
     }
 
-    const RGB labelColor = {20, 20, 20};
-    const RGB valueColor = {0, 100, 0};
-    const RGB background = {0, 0, 0};
+    const MyRGB labelColor = {20, 20, 20};
+    const MyRGB valueColor = {0, 100, 0};
+    const MyRGB background = {0, 0, 0};
 
     gPrim.drawString(
         framebuffer.data(),
@@ -308,16 +308,16 @@ void PanelMenu::render(PixelFramebuffer& framebuffer, const PanelController& con
     PageState& page = state(currentPage);
     updateVisibleWindow(page, count);
 
-    const RGB normalColor   = {20, 20, 20};
-    const RGB selectedColor = {0, 100, 0};
-    const RGB background    = {0, 0, 0};
+    const MyRGB normalColor   = {20, 20, 20};
+    const MyRGB selectedColor = {0, 100, 0};
+    const MyRGB background    = {0, 0, 0};
 
     for (uint8_t line = 0; line < VISIBLE_ROWS; ++line) {
         const uint8_t index = page.firstVisibleIndex + line;
         if (index >= count) break;
-        const RGB color = index == page.selectedIndex ? selectedColor : normalColor;
-        gPrim.drawString(framebuffer.data(),
-                         itemName(currentPage, index, controller),
+        const MyRGB color = index == page.selectedIndex ? selectedColor : normalColor;
+
+        gPrim.drawString(framebuffer.data(), itemName(currentPage, index, controller),
                          0, 23 - line * 7, color, background);
     }
 

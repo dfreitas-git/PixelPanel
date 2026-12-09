@@ -51,7 +51,7 @@ private:
         const CharacterSprites::Animation* animation = nullptr;
         uint8_t frameIndex = 0;
         uint32_t lastFrameMs = 0;
-        RGB colors[10] = {};
+        MyRGB colors[10] = {};
     };
     Character characters_[2];
     
@@ -59,7 +59,7 @@ private:
         float x = 0.0f;
         float y = 0.0f;
         const BackgroundSprites::Sprite* bgSprite = nullptr;
-        RGB colors[10] = {};
+        MyRGB colors[10] = {};
     };
     Background background_[10];
 
@@ -68,7 +68,7 @@ private:
         float y = 0.0f;
         float vx = 0.0f;
         float vy = 0.0f;
-        RGB color = {255,150,0};  //yellow
+        MyRGB color = {255,150,0};  //yellow
         uint8_t targetCharacter = 0;
         uint32_t lastDirectionChangeMs = 0;
     };
@@ -107,11 +107,11 @@ private:
     void updateEscaped(uint32_t now);
     void updateCharacterAnimations(uint32_t now, bool moveCharacters);
     void clearBees();
-    bool addBee(float x, float y, RGB color);
+    bool addBee(float x, float y, MyRGB color);
     void aimBee(Bee& bee, float targetX, float targetY, float speed);
     void updateBees(float dt);
     void renderBees(PixelFramebuffer& fb);
-    void drawCentered(PixelFramebuffer& fb, const char* text, int y, RGB color);
+    void drawCentered(PixelFramebuffer& fb, const char* text, int y, MyRGB color);
     void updateCamera();
     void setState(SceneState newState, uint32_t now);
     void setAnimation( Character& ch, const CharacterSprites::Animation& animation, uint32_t now);

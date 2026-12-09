@@ -207,7 +207,7 @@ void BeeScene::aimBee(Bee& bee, float targetX, float targetY, float speed) {
     }
 }
 
-bool BeeScene::addBee(float x, float y, RGB color) {
+bool BeeScene::addBee(float x, float y, MyRGB color) {
     if (beeCount_ >= MAX_BEES)
         return false;
     
@@ -275,7 +275,7 @@ void BeeScene::render(PixelFramebuffer& fb) {
     }
 }
 
-void BeeScene::drawCentered(PixelFramebuffer& fb, const char* text, int y, RGB color) {
+void BeeScene::drawCentered(PixelFramebuffer& fb, const char* text, int y, MyRGB color) {
     // Existing font occupies 6 columns per character.
     int len = 0;
     while (text[len] != '\0') ++len;

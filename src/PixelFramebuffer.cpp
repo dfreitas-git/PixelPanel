@@ -31,19 +31,19 @@ void PixelFramebuffer::setPixel(
 void PixelFramebuffer::setPixel(
     int x,
     int y,
-    const RGB &color)
+    const MyRGB &color)
 {
     setPixel(x, y, color.r, color.g, color.b);
 }
 
 
 // Read what value is in framebuffer x/y location
-RGB PixelFramebuffer::getPixel(int x, int y) const
+MyRGB PixelFramebuffer::getPixel(int x, int y) const
 {
     if (x < 0 || x >= PANEL_WIDTH ||
         y < 0 || y >= PANEL_HEIGHT) {
 
-        return RGB{0, 0, 0};
+        return MyRGB{0, 0, 0};
     }
 
     return pixels[y][x];
@@ -51,11 +51,11 @@ RGB PixelFramebuffer::getPixel(int x, int y) const
 
 // Return pointer to the actual framebuffer for high-performance code that needs
 // to do lots of pixel writing
-RGB* PixelFramebuffer::data() {
+MyRGB* PixelFramebuffer::data() {
     return &pixels[0][0];
 }
 
 // Provide a read-only version
-const RGB* PixelFramebuffer::data() const {
+const MyRGB* PixelFramebuffer::data() const {
     return &pixels[0][0];
 }

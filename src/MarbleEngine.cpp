@@ -58,7 +58,7 @@
         return occupancy_[y][x] == OBSTACLE_CELL;
     }
 
-    bool MarbleEngine::addMarble(float x, float y, RGB color) {
+    bool MarbleEngine::addMarble(float x, float y, MyRGB color) {
 
         if (marbleCount_ >= MAX_MARBLES)
             return false;

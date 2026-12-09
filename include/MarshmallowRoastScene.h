@@ -36,7 +36,7 @@ private:
         int v1x,v1y;    
         int v2x,v2y;
         int v3x,v3y;
-        RGB color;
+        MyRGB color;
     };
 
      struct Stick {
@@ -48,7 +48,7 @@ private:
         float angle = PI;      // radians
     };
     Stick stick_;
-    RGB stickColor_ = c_.darkbrown;
+    MyRGB stickColor_ = c_.darkbrown;
 
     struct Marshmallow {
         float x;
@@ -69,7 +69,7 @@ private:
         0.0f,
         0.0f
     };
-    RGB mmColor_ = c_.white;
+    MyRGB mmColor_ = c_.white;
 
     struct ExtraBrowning {
         int x;
@@ -87,7 +87,7 @@ private:
         uint16_t maxAge = defaultMaxAge_;
         bool  active = false;
         uint8_t decay = defaultDecay_;
-        RGB   color;
+        MyRGB   color;
     };
 
     static constexpr uint16_t defaultMaxAge_ = 2000;
@@ -142,7 +142,7 @@ private:
     int rYoff(int y, int range);
     static constexpr  uint8_t NUMBER_OF_FLAMES = 10; 
     Flame flame_[NUMBER_OF_FLAMES];
-    RGB flameColors_[2] = {c_.red,c_.yellow};
+    MyRGB flameColors_[2] = {c_.red,c_.yellow};
     float fireIntensity_ = 1.0;    // used for "flare-ups"
 
     // how much faster some marshmallow pixels brown than others
@@ -154,18 +154,18 @@ private:
     // Marshmallow "sprite"
     static constexpr int MM_SIZEX = 6;
     static constexpr int MM_SIZEY = 6;
-    RGB mmSpritePixels_[MM_SIZEY][MM_SIZEX];
+    MyRGB mmSpritePixels_[MM_SIZEY][MM_SIZEX];
 
-    RGB lerpColor(const RGB& a, const RGB& b, float t);
+    MyRGB lerpColor(const MyRGB& a, const MyRGB& b, float t);
     void renderFire(PixelFramebuffer& fb);
     void renderMarshmallow(PixelFramebuffer& fb);
     void renderBurned(PixelFramebuffer& fb);
     void renderStick(PixelFramebuffer& fb);
     void renderParticles(PixelFramebuffer& fb);
     void renderScore(PixelFramebuffer& fb);
-    void drawCentered(PixelFramebuffer& fb, const char* text, int y, RGB color);
-    void fillRectSprite(RGB color);
-    RGB  getDonenessColor(float doneness);
+    void drawCentered(PixelFramebuffer& fb, const char* text, int y, MyRGB color);
+    void fillRectSprite(MyRGB color);
+    MyRGB  getDonenessColor(float doneness);
     void initExtraBrowning();
 
     // cooking constants

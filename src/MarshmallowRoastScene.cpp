@@ -261,7 +261,7 @@ void MarshmallowRoastScene::updateMarshmallow(float dt) {
     }
 }
  
-RGB MarshmallowRoastScene::lerpColor(const RGB& a, const RGB& b, float t) {
+MyRGB MarshmallowRoastScene::lerpColor(const MyRGB& a, const MyRGB& b, float t) {
     t = constrain(t, 0.0f, 1.0f);
 
     return {
@@ -271,8 +271,8 @@ RGB MarshmallowRoastScene::lerpColor(const RGB& a, const RGB& b, float t) {
     };
 }
 
-RGB MarshmallowRoastScene::getDonenessColor(float doneness) {
-    RGB lerpedColor;
+MyRGB MarshmallowRoastScene::getDonenessColor(float doneness) {
+    MyRGB lerpedColor;
 
     if (doneness < 50.0f) {
         lerpedColor = lerpColor(c_.white, c_.mmGolden, doneness / 50.0f);
@@ -313,7 +313,7 @@ void MarshmallowRoastScene::initExtraBrowning() {
     }
 }
 
-void MarshmallowRoastScene::fillRectSprite(RGB color) {
+void MarshmallowRoastScene::fillRectSprite(MyRGB color) {
     for (int y = 0; y < MM_SIZEY; y++) {
         for (int x = 0; x < MM_SIZEX; x++) {
             mmSpritePixels_[y][x] = color;
@@ -492,7 +492,7 @@ void MarshmallowRoastScene::renderStick(PixelFramebuffer& fb) {
     graphics_.drawLine(fb.data(),lroundf(stick_.originX),lroundf(stick_.originY),lroundf(stick_.endX),lroundf(stick_.endY),1,stickColor_);  
 }
 
-void MarshmallowRoastScene::drawCentered(PixelFramebuffer& fb, const char* text, int y, RGB color) {
+void MarshmallowRoastScene::drawCentered(PixelFramebuffer& fb, const char* text, int y, MyRGB color) {
     // Existing font occupies 6 columns per character.
     int len = 0;
     while (text[len] != '\0') ++len;

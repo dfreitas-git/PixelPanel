@@ -12,11 +12,11 @@ class PixelFramebuffer {
 public:
     void clear();
     void setPixel(int x, int y, uint8_t r, uint8_t g, uint8_t b);
-    void setPixel(int x, int y, const RGB &color);
-    RGB getPixel(int x, int y) const;
-    RGB* data();
-    const RGB* data() const;
+    void setPixel(int x, int y, const MyRGB &color);
+    MyRGB getPixel(int x, int y) const;
+    MyRGB* data();
+    const MyRGB* data() const;
 
 private:
-    RGB pixels[PANEL_HEIGHT][PANEL_WIDTH]{};
+    MyRGB pixels[PANEL_HEIGHT][PANEL_WIDTH]{};
 };

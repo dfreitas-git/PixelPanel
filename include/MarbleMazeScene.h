@@ -49,7 +49,7 @@ private:
     static_assert(NUM_MARBLES <= MarbleEngine::getMaxMarbles(),
               "Scene marble count exceeds engine capacity");
 
-    RGB marbleColor_ = {c_.yellow};
+    MyRGB marbleColor_ = {c_.yellow};
     int marbleStartX_ = 0;
     int marbleStartY_ = 0;
     static constexpr float MAX_TILT = PI / 6.0f;
@@ -79,6 +79,6 @@ private:
     void renderScore(PixelFramebuffer& fb);
     void renderGameOver(PixelFramebuffer& fb);
     void loadMaze( const char (*maze)[COLUMNS + 1]);
-    void drawCentered(PixelFramebuffer& fb, const char* text, int y, RGB color);
+    void drawCentered(PixelFramebuffer& fb, const char* text, int y, MyRGB color);
 
 };

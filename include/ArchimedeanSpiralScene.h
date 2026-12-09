@@ -37,7 +37,7 @@ private:
     int animateIncrement_ = 1;
     uint32_t lastUpdateMs_ = 0;
 
-    RGB rightColor_ = {0,64,0};
-    RGB leftColor_ = {64,0,0};
+    MyRGB rightColor_ = {0,64,0};
+    MyRGB leftColor_ = {64,0,0};
 
 };
