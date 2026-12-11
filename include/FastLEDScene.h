@@ -1,15 +1,10 @@
-
 #pragma once
-
 #include <Arduino.h>
 #include "Scene.h"
 #include "graphicsAnimations.h"
-#include <FastLED.h>
-
-/* 
-   Class that interfaces with fastLED library to create interesting 2D displays.
-*/
-
+#include "FastLEDAnimations/FastLEDNoise.h"
+#include "FastLEDAnimations/FireMatrix.h"
+#include "FastLEDAnimations/FlowField.h"
 
 class FastLEDScene : public Scene {
 public:
@@ -22,35 +17,24 @@ public:
     int preferredDiffuserPosition() const override;
     void updateAnimation();
 
+    FastLEDScene(const FastLEDScene&) = delete;
+    FastLEDScene& operator=(const FastLEDScene&) = delete;
 private:
-    enum class Effect {
-        Noise,
-        FireMatrix,
-        Rainbow,
-        Count
-    };
-    
-    Effect activeEffect_ = Effect::Noise;
+    static constexpr int NUM_LEDS = FastLEDAnimation::NUM_LEDS;
 
-    GraphicsAnimations& gAnim;
-    static const int RENDER_PERIOD_MS = 20;
-    uint32_t lastRenderMs_ = 0;
-
-    static constexpr int WIDTH = COLUMNS;
-    static constexpr int HEIGHT = ROWS;
-    static constexpr int NUM_LEDS = WIDTH * HEIGHT;
-
+    // Construct the shared framebuffer before the animation objects.
     CRGB leds[NUM_LEDS];
-    
-    static uint16_t XY(uint8_t x, uint8_t y) {
-        return y * WIDTH + x;
-    }
+    FastLEDNoise noise_{leds};
+    FireMatrix fireMatrix_{leds};
+    FlowField flowField_{leds};
+    FastLEDAnimation* const animations_[3] = { 
+        &noise_, 
+        &fireMatrix_,
+        &flowField_
+    };
 
-
-    void renderNoise();
-    void renderFireMatrix();
-    void renderRainbow();
-
-    void copyToFramebuffer(PixelFramebuffer& framebuffer);
-
+    static constexpr int NUM_ANIMATIONS = sizeof(animations_) / sizeof(animations_[0]);
+    int activeIndex_ = 0;
+    void startActiveAnimation();
+    void copyToFramebuffer(PixelFramebuffer& fb);
 };

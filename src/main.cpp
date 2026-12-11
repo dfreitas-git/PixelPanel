@@ -323,6 +323,10 @@ void loop() {
             totalLoopUs = 0;
             maxLoopUs = 0;
             lastReport = millis();
+            Serial.printf("Free heap: %u, Minimum free heap: %u\n",
+              ESP.getFreeHeap(),
+              ESP.getMinFreeHeap(),
+              ESP.getMaxAllocHeap());
         }
     }
 }
