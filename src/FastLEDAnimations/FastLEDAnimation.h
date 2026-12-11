@@ -13,6 +13,7 @@ public:
     virtual ~FastLEDAnimation() = default;
     virtual void begin() {}
     virtual void update() = 0;
+    virtual void processGesture(const GestureEvent& event) {}
     virtual int preferredDiffuserPosition() const { return 50; }
 protected:
     // Array reference preserves sizeof(leds) and array-based FastLED APIs.

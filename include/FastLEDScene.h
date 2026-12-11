@@ -13,6 +13,7 @@ public:
     void begin() override;
     void onSingleClick() override;
     void processPose(const WandPacket& packet) override;
+    void processGesture(const GestureEvent& event) override;
     void render(PixelFramebuffer& fb) override;
     int preferredDiffuserPosition() const override;
     void updateAnimation();

@@ -13,6 +13,7 @@ public:
 
     void begin() override;
     void update() override;
+    void processGesture(const GestureEvent& event) override;
 
     int preferredDiffuserPosition() const override {
         return 70;
@@ -42,12 +43,8 @@ private:
     static constexpr float FLOW_SHIFT = 1.8f;
 
     static constexpr int NUM_DOTS = 3;
-    static constexpr int EMITTER_MODE = 0;   // 0= "Lissajous", 1= "Dots", 2= "Both"}
     static constexpr bool SHOW_FLOW_VECTORS = false;
 
-    static constexpr int PUNCH_DURATION = 20;  // in mS
-    uint32_t punchStart_ = 0;
-    bool punching_ = false;
+    int emitterMode_ = 2;   // 0= "Lissajous", 1= "Dots", 2= "Both"}
 
-    void punch();
 };

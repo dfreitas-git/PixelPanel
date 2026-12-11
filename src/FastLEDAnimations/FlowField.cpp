@@ -29,37 +29,20 @@ void FlowField::begin() {
     fx_.setFlowShift(FLOW_SHIFT);
 
     fx_.setDotCount(NUM_DOTS);
-    fx_.setEmitterMode(EMITTER_MODE);
     fx_.setShowFlowVectors(SHOW_FLOW_VECTORS);
+
+    fx_.setEmitterMode(emitterMode_);
 }
 
-// thrustIn or thrustOut
-//  punchStart_ = millis();
-//  punching_ = true;
-void FlowField::punch() {
-    uint32_t now = millis();
-    if (punching_ && now - punchStart_ < PUNCH_DURATION) {
-        // 50% X axis, 50% Y axis; random position; random sign
-        bool pickX = random8() < 128;
-        float sign = (random8() < 128) ? 1.0f : -1.0f;
-        if (pickX) {
-            float cx = random8(0, fx_.getWidth());
-            float w = fx_.getWidth() * 0.4f;
-            fx_.noisePunchX(cx, w, sign);
-        } else {
-            float cy = random8(0, fx_.getHeight());
-            float h = fx_.getHeight() * 0.4f;
-            fx_.noisePunchY(cy, h, sign);
-        }
-    } else {
-        punching_ = false;
+void FlowField::processGesture(const GestureEvent& event) {
+    if (event.gesture == WandGesture::ThrustIn)  {
+        //emitterMode_ =  (emitterMode_ == 2) ? 0 : ++emitterMode_;  
+        emitterMode_ =  (emitterMode_ + 1) % 3;  
+        fx_.setEmitterMode(emitterMode_);
     }
 }
 
 void FlowField::update() {
     fl::Fx::DrawContext ctx(millis(), leds);
-    if(punching_) {
-        punch();
-    }
     fx_.draw(ctx);
 }

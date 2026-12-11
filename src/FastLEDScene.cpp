@@ -24,6 +24,10 @@ void FastLEDScene::processPose(const WandPacket& packet) {
     (void)packet;
 }
 
+void FastLEDScene::processGesture(const GestureEvent& event) {
+    animations_[activeIndex_]->processGesture(event);
+}
+
 void FastLEDScene::updateAnimation() {
     animations_[activeIndex_]->update();
 }
