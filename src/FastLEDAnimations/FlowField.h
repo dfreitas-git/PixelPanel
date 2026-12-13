@@ -8,8 +8,7 @@
 class FlowField : public FastLEDAnimation {
 
 public:
-    explicit FlowField(CRGB (&buffer)[NUM_LEDS])
-        : FastLEDAnimation(buffer) {}
+    explicit FlowField(CRGB (&buffer)[NUM_LEDS]) : FastLEDAnimation(buffer) {}
 
     void begin() override;
     void update() override;

@@ -5,6 +5,7 @@
 #include "FastLEDAnimations/FastLEDNoise.h"
 #include "FastLEDAnimations/FireMatrix.h"
 #include "FastLEDAnimations/FlowField.h"
+#include "FastLEDAnimations/Wave2d.h"
 
 class FastLEDScene : public Scene {
 public:
@@ -28,10 +29,13 @@ private:
     FastLEDNoise noise_{leds};
     FireMatrix fireMatrix_{leds};
     FlowField flowField_{leds};
-    FastLEDAnimation* const animations_[3] = { 
+    Wave2d wave2d_{leds};
+
+    FastLEDAnimation* const animations_[4] = { 
         &noise_, 
         &fireMatrix_,
-        &flowField_
+        &flowField_,
+        &wave2d_
     };
 
     static constexpr int NUM_ANIMATIONS = sizeof(animations_) / sizeof(animations_[0]);
