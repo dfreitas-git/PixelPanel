@@ -82,6 +82,7 @@ void FireMatrix::update() {
         for (int i = 0; i < WIDTH; ++i) {
             const uint8_t palette_index = getPaletteIndex(elapsedMs_, i, j, yOffset_);
             const CRGB c = ColorFromPalette(myPal_, palette_index, BRIGHTNESS);
+
             // PixelPanel uses bottom-left origin; hottest row maps to y=0.
             leds[XY(WIDTH - 1 - i, HEIGHT - 1 - j)] = c;
         }

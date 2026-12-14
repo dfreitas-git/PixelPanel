@@ -6,6 +6,7 @@
 #include "FastLEDAnimations/FireMatrix.h"
 #include "FastLEDAnimations/FlowField.h"
 #include "FastLEDAnimations/Wave2d.h"
+#include "FastLEDAnimations/FadingDots.h"
 
 class FastLEDScene : public Scene {
 public:
@@ -26,16 +27,19 @@ private:
 
     // Construct the shared framebuffer before the animation objects.
     CRGB leds[NUM_LEDS];
+
+    FadingDots fadingDots_{leds};
     FastLEDNoise noise_{leds};
     FireMatrix fireMatrix_{leds};
     FlowField flowField_{leds};
     Wave2d wave2d_{leds};
 
-    FastLEDAnimation* const animations_[4] = { 
+    FastLEDAnimation* const animations_[5] = { 
+        &fadingDots_, 
         &noise_, 
-        &fireMatrix_,
         &flowField_,
-        &wave2d_
+        &wave2d_,
+        &fireMatrix_
     };
 
     static constexpr int NUM_ANIMATIONS = sizeof(animations_) / sizeof(animations_[0]);
