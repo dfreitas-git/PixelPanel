@@ -1,6 +1,6 @@
 
 
-// Pattern play area for trying new effects
+// Random colored dots spawned across the screen that fade to black
 
 #include "FadingDots.h"
 

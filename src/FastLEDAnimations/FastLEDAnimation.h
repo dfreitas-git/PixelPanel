@@ -19,4 +19,11 @@ protected:
     // Array reference preserves sizeof(leds) and array-based FastLED APIs.
     explicit FastLEDAnimation(CRGB (&buffer)[NUM_LEDS]) : leds(buffer) {}
     CRGB (&leds)[NUM_LEDS];
+
+    void setPixel(int x, int y, const CRGB& color) {
+        if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT)
+            return;
+
+        leds[XY(x, y)] = color;
+    }
 };

@@ -11,4 +11,4 @@
 // 2 - Diffuser settings printed
 // 3 - Main loop timeing to check refresh rate
 // 4 - Marshmallow Roasting temperature/doneness tracing
-#define DEBUG_PRINT 0   
+#define DEBUG_PRINT 3   
