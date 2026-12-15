@@ -113,6 +113,23 @@ constexpr uint16_t DIFFUSER_UPDATE_TIME = 200;  // ms between reading diffuser s
 constexpr uint16_t BRIGHTNESS_UPDATE_TIME = 200;  // ms between reading brightness setting pot
 uint32_t lastDiffuserUpdate = 0;
 
+// Ambient mode is where we cycle through the FastLEDAnimations like a rotating screen-saver
+constexpr bool BOOT_IN_AMBIENT_MODE = true;
+bool ambientMode = false;   // Current state.  This will get set
+
+void enterAmbientMode() {
+    ambientMode = true;
+    fastLEDScene.setAutoRotate(true);
+    panelController.setActiveScene(fastLEDScene);
+}
+
+void exitAmbientMode() {
+    ambientMode = false;
+    fastLEDScene.setAutoRotate(false);
+    panelController.deactivateScene();
+    panelMenu.resetNavigation();
+}
+
 // Application coordinator: menu requests do not directly manipulate hardware.
 void applyMenuAction(const MenuAction& action)
 {
@@ -196,11 +213,12 @@ void setup() {
     panelController.addGames(marshmallowRoastScene);
     panelController.addGames(marbleMazeScene);
 
-    panelController.selectScene(0);
-    panelController.selectGames(0);
+    if (BOOT_IN_AMBIENT_MODE) {
+        enterAmbientMode();
+    }
 
     framebuffer.clear();
-    pixelOutput.show( framebuffer, panelController.getBrightnessScale());
+    pixelOutput.show(framebuffer, panelController.getBrightnessScale());
 
 }
 
@@ -230,11 +248,21 @@ void loop() {
     GestureEvent event;
 
     while (panelRadio.getNextPacket(packet)) {
+
         // Button events and scene gestures share the existing event-sequence
         // deduplication. Buttons must be encoded by the wand in the gesture
         // field (see shared WandProtocol.h and integration notes).
         const bool hasEvent = panelRadio.processPacket(packet, event);
-
+    
+        // Ambient mode: only respond to a double-click.
+        if (ambientMode) {
+            if (hasEvent && event.gesture == WandGesture::ButtonDouble) {
+                exitAmbientMode();
+            }
+            continue;
+        }
+    
+        // Normal interactive operation
         if (hasEvent && event.gesture == WandGesture::ButtonSingle) {
             if (panelMenu.isRunningScene()) {
                 panelController.onSingleClick();
@@ -242,14 +270,15 @@ void loop() {
                 MenuAction action = panelMenu.push(panelController);
                 applyMenuAction(action);
             }
-
         } else if (hasEvent && event.gesture == WandGesture::ButtonDouble) {
-
+            if (panelMenu.getCurrentPage() == MenuPage::Main) {
+                enterAmbientMode();
+                continue;
+            }
             if (panelMenu.isRunningScene()) {
                 panelController.deactivateScene();
             }
             panelMenu.pop();
-
         } else if (hasEvent && panelMenu.isRunningScene()) {
             panelController.processGesture(event);
         }
@@ -266,7 +295,7 @@ void loop() {
     // Clearing prevents trails from an animation leaking into the menu,
     // or old menu text leaking into a newly activated animation.
     static bool wasRunningScene = false;
-    const bool runningScene = panelMenu.isRunningScene();
+    const bool runningScene = ambientMode || panelMenu.isRunningScene();
 
     if (runningScene != wasRunningScene) {
         framebuffer.clear();

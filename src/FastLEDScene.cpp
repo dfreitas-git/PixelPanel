@@ -8,6 +8,7 @@ FastLEDScene::FastLEDScene(GraphicsAnimations& animations) {
 void FastLEDScene::startActiveAnimation() {
     fill_solid(leds, NUM_LEDS, CRGB::Black);
     animations_[activeIndex_]->begin();
+    animationStartMs_ = millis();
 }
 
 void FastLEDScene::begin() {
@@ -15,9 +16,12 @@ void FastLEDScene::begin() {
     startActiveAnimation();
 }
 
+void FastLEDScene::setAutoRotate(bool mode) {
+    autoRotate_ = mode;
+}
+
 void FastLEDScene::onSingleClick() {
-    activeIndex_ = (activeIndex_ + 1) % NUM_ANIMATIONS;
-    startActiveAnimation();
+    advanceAnimation();
 }
 
 void FastLEDScene::processPose(const WandPacket& packet) {
@@ -45,7 +49,17 @@ void FastLEDScene::copyToFramebuffer(PixelFramebuffer& fb) {
     }
 }
 
+void FastLEDScene::advanceAnimation() {
+    activeIndex_ = (activeIndex_ + 1) % NUM_ANIMATIONS;
+    startActiveAnimation();
+}
+
 void FastLEDScene::render(PixelFramebuffer& framebuffer) {
+    const uint32_t now = millis();
+
+    if (autoRotate_ && now - animationStartMs_ >= AUTO_ROTATE_PERIOD_MS) {
+        advanceAnimation();
+    }
     updateAnimation();
     copyToFramebuffer(framebuffer);
 }

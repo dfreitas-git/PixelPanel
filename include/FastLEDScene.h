@@ -23,6 +23,8 @@ public:
 
     FastLEDScene(const FastLEDScene&) = delete;
     FastLEDScene& operator=(const FastLEDScene&) = delete;
+    void setAutoRotate(bool mode);
+
 private:
     static constexpr int NUM_LEDS = FastLEDAnimation::NUM_LEDS;
 
@@ -49,4 +51,11 @@ private:
     int activeIndex_ = 0;
     void startActiveAnimation();
     void copyToFramebuffer(PixelFramebuffer& fb);
+
+    static constexpr uint32_t AUTO_ROTATE_PERIOD_MS = 60000;
+    bool autoRotate_ = false;
+    uint32_t animationStartMs_ = 0;
+
+    void advanceAnimation();
 };
+
