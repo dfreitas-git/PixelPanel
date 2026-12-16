@@ -129,7 +129,7 @@ void PixelMarblesScene::processPose(const WandPacket& packet) {
     */
 
     // So we don't apply board angle around neutral wand position
-    float fbAngle = -applyDeadband(packet.pitch);
+    float fbAngle = applyDeadband(packet.pitch);   // Reversed pitch control (point up, marbles go up).  
     float lrAngle = applyDeadband(packet.roll);
     //float lrAngle = applyDeadband(relativeYaw);
 
