@@ -26,7 +26,11 @@ private:
 
     // ripple effect (like a pebble drop or skipping stone effect)
     static const int RIPPLE_LIFETIME_MS = 5000;
-    struct Ripple { float x, y; uint32_t startMs; bool active; };
+    struct Ripple { 
+        float x, y; 
+        uint32_t startMs; 
+        bool active; 
+    };
     static const int MAX_RIPPLES = 3;
     Ripple ripples_[MAX_RIPPLES];
     int nextRipple_;

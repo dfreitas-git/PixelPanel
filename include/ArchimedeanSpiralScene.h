@@ -4,10 +4,10 @@
 #include "Scene.h"
 #include "graphicsPrimitives.h"
 
-/* Class that implements a simple Archimedean Sprial drawing.
+/* Class that implements a simple Archimedean Spiral drawing.
    The speed of drawing will be controlled with roll, the shape will be 
    controlled with pitch.  There is a "onSingleClick()" mode switch that 
-   will draw the advancing color always in one contunious direction or 
+   will draw the advancing color always in one continuous direction or 
    have it bounce back and forth (reverse mode).
  */
 

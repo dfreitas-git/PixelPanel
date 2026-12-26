@@ -3,7 +3,7 @@
 #include "Scene.h"
 #include "graphicsPrimitives.h"
 
-/* class that implements the CollitingPixel game on the PixelPanel
+/* class that implements the CollidingPixel game on the PixelPanel
    The game is simple, watch two pixels travel around the PixelPanel.  When
    the pixel paths intersect, thrust the wand forward.  The closer they are 
    together at the thrust moment, the higher the score.  If they are too far
@@ -12,7 +12,7 @@
    level.  Final total score is displayed at the end.
    
    You do have a chance to replay a level if you miss.  Within RETRY_MS, pressing
-   the wand buton will restart that level.   Single press on the button any other time 
+   the wand button will restart that level.   Single press on the button any other time 
    will restart the game from the beginning.
  */
 

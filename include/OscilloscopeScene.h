@@ -1,9 +1,4 @@
 
-#pragma once
-#include <Arduino.h>
-#include "Scene.h"
-#include "graphicsPrimitives.h"
-
 /* Class that implements a simple Oscilloscope screen.  The screen will
    Have two sine waves.  One with a fixed frequency.  The other where we can
    change the amplitude, frequency, or phase (depending on the mode) with 
@@ -15,6 +10,12 @@
    Sum means the composite wave will be the reference waveA Plus variable waveB.  
    Difference means the composite wave will be the reference waveA minus variable waveB.
  */
+
+
+#pragma once
+#include <Arduino.h>
+#include "Scene.h"
+#include "graphicsPrimitives.h"
 
 class OscilloscopeScene : public Scene {
 public:

@@ -1,9 +1,4 @@
 
-#pragma once
-#include <Arduino.h>
-#include "Scene.h"
-#include "graphicsPrimitives.h"
-
 /* 
    Class that implements the Marshmallow Roasting game on the PixelPanel
    The game is simple, the user controls the height of a marshmallow on a stick.
@@ -14,6 +9,11 @@
    reaches 100% doneness or the marshmallow burns.  A game twist is that the fire can 
    occasionally flare up requiring them to pull the marshmallow up or risk setting it on fire.
  */
+
+#pragma once
+#include <Arduino.h>
+#include "Scene.h"
+#include "graphicsPrimitives.h"
 
 class MarshmallowRoastScene : public Scene {
 public:

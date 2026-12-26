@@ -18,7 +18,7 @@ To add a new scene do the following:
         - Edit/add class name
         - instantiate private settings{}
         - Update name() method with mens name
-    2) Create ScemeName.cpp (or copy an existing one as a template)
+    2) Create SceneName.cpp (or copy an existing one as a template)
         - Edit/add processPose code,
         - Edit/add processGesture code
         - Edit/add render call

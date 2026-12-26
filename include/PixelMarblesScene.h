@@ -1,9 +1,3 @@
-#pragma once
-#include <Arduino.h>
-#include "Scene.h"
-#include "graphicsPrimitives.h"
-#include "MarbleEngine.h"
-
 /*
     PixelMarblesScene and MarbleEngine implement a board of marbles that roll with 
     the tilting of the board.  Some boards have obstacles that the marbles have 
@@ -23,6 +17,13 @@
 
 */
 
+#pragma once
+#include <Arduino.h>
+#include "Scene.h"
+#include "graphicsPrimitives.h"
+#include "MarbleEngine.h"
+
+
 class PixelMarblesScene : public Scene {
 public:
     explicit PixelMarblesScene(GraphicsPrimitives& graphics) : graphics_(graphics) {}
@@ -40,7 +41,6 @@ private:
 
     enum class Boards { NoObstacles, Diamond, Pegs, Baffles, Funnel };
 
-    bool yawInitialized_ = false;
     float initialYaw_ = 0.0f;
 
     // Desired number of marbles for this scene.

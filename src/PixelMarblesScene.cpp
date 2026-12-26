@@ -7,13 +7,11 @@ void PixelMarblesScene::begin() {
     lastRenderMs_ = now;
     lastPhysicsMs_ = now;
     marbleEngine_.reset();
-    //yawInitialized_ = false;
     initializeBoard();
     initializeMarbles();
 }
 
 void PixelMarblesScene::onSingleClick() {
-    //yawInitialized_ = false;
     marbleEngine_.clearObstacles();
     marbleEngine_.clearMarbles();
     
@@ -111,22 +109,6 @@ void PixelMarblesScene::initFunnel() {
 }
 
 void PixelMarblesScene::processPose(const WandPacket& packet) {
-
-    /*
-     if (!yawInitialized_) {
-        initialYaw_ = packet.yaw;
-        yawInitialized_ = true;
-    }
-
-    float relativeYaw = packet.yaw - initialYaw_;
-
-    // Handle angular wraparound
-    while (relativeYaw > PI)
-        relativeYaw -= 2.0f * PI;
-
-    while (relativeYaw < -PI)
-        relativeYaw += 2.0f * PI;
-    */
 
     // So we don't apply board angle around neutral wand position
     float fbAngle = applyDeadband(packet.pitch);   // Reversed pitch control (point up, marbles go up).  
