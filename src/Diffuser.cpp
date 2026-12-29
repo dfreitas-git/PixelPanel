@@ -2,7 +2,9 @@
 
 bool Diffuser::begin() {
     pinMode(CONTROL_POT, INPUT);
-    pwm.begin();
+    if(!pwm.begin()) {
+        return false;
+    }
     pwm.setOscillatorFrequency(26000000);
     pwm.setPWMFreq(SERVO_FREQ);
     sampleDiffuserPot();  // Apply minimum limit before the first servo command

@@ -142,8 +142,6 @@ void CollidingPixelsScene::evaluateTrajectory(
 }
 
 void CollidingPixelsScene::setupRound() {
-    // All three trajectories meet at (14.5, 14.5) at collisionTimeMs.
-    // Velocities are in pixels per second.
     switch (roundNumber_) {
 
         // pixels not reflecting off any wall cases
@@ -188,8 +186,8 @@ void CollidingPixelsScene::setupRound() {
         case 6: {
             //python3 colliding_pixels_generator.py  --a 10 10 --b 20 20 --mirror-a -1 0 --mirror-b 0 1  --time 3000 --top 10
             constexpr uint32_t T = 3000;  // time before collision (in mS)
-            round_.a = makeReflectedTrajectory(10, 10, 8, 5, -1, 0, 3000);
-            round_.b = makeReflectedTrajectory(20, 20, 8, 5, 0, 1, 3000);
+            round_.a = makeReflectedTrajectory(10, 10, 8, 5, -1, 0, T);
+            round_.b = makeReflectedTrajectory(20, 20, 8, 5, 0, 1, T);
             round_.collisionTimeMs = T;
             break;
         }
@@ -203,19 +201,18 @@ void CollidingPixelsScene::setupRound() {
         case 8: {
             // python3 colliding_pixels_generator.py --a 10 10 --b 20 20 --mirror-a -2 -2 --mirror-b 1 1  --time 3000 --top 10
             constexpr uint32_t T = 3000;  // time before collision (in mS)
-            round_.a = makeReflectedTrajectory(10, 10, 18, 0, -2, -2, 3000);
-            round_.b = makeReflectedTrajectory(20, 20, 18, 0, 1, 1, 3000);
-            round_.collisionTimeMs = 3000;
+            round_.a = makeReflectedTrajectory(10, 10, 18, 0, -2, -2, T);
+            round_.b = makeReflectedTrajectory(20, 20, 18, 0, 1, 1, T);
+            round_.collisionTimeMs = T;
             break;
         }
         // sine wave paths
         case 9:
             // sine wave path
-            round_.a = makeSineTrajectory( 2, 2, 29, 29, 3000,7,4);
-            round_.b = makeTrajectory( 29, 2, 0, 15, 3000);
-            // Need to specify the actual collision time since the endpoint 
-            // of the sine path may not be where the two pixels actually cross
-            round_.collisionTimeMs = 1446;  
+            // python3 colliding_pixels_curves.py --a 2 2 --target-a 29 29 --duration-a 3000 --b 26 26 --target-b 5 5 --duration-b 3000 --sine-a 5 2
+            round_.a = makeSineTrajectory(2, 2, 29, 29, 3000, 5, 2);
+            round_.b = makeTrajectory(26, 26, 5, 5, 3000);
+            round_.collisionTimeMs = 1500;
             break;
 
         case 10:

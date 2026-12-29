@@ -41,8 +41,6 @@ private:
 
     enum class Boards { NoObstacles, Diamond, Pegs, Baffles, Funnel };
 
-    float initialYaw_ = 0.0f;
-
     // Desired number of marbles for this scene.
     // Must not exceed MarbleEngine MAX_MARBLES storage capacity.
     static constexpr int NUM_MARBLES = 120;

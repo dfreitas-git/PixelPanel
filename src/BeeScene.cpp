@@ -275,13 +275,6 @@ void BeeScene::render(PixelFramebuffer& fb) {
     }
 }
 
-void BeeScene::drawCentered(PixelFramebuffer& fb, const char* text, int y, MyRGB color) {
-    // Existing font occupies 6 columns per character.
-    int len = 0;
-    while (text[len] != '\0') ++len;
-    graphics_.drawString(fb.data(), text, (PANEL_WIDTH - 6 * len) / 2, y, color, {0, 0, 0});
-}
-
 void BeeScene::resetScene() {
     uint32_t now = millis();
     setState(SceneState::Walking, now);

@@ -2,95 +2,135 @@
 
 [Back to documentation roadmap](../README.md#documentation-roadmap)
 
-## Scenes and Games
+This catalog follows the order of registration in `main.cpp`. The menu
+names match the firmware. Exit any running scene/game with a double-click.
+Pose means continuous roll or pitch; gestures are separate recognized events.
 
-### The current PixelPanel scene list includes:
+## SCENE
 
-- [Archimedean Spiral](../include/ArchimedeanSpiralScene.h) - Ever expanding radius spiral who's color randomly changes while being drawn.
-    - User controls spiral minor axis and fill rate with pose controls.  SingleClick will reverse the fill direction.
+| Menu | Scene and effect | Wand controls | Preferred blur |
+| --- | --- | --- | ---: |
+| CHKRB | [Checkerboard](../include/CheckerBoardScene.h) — colored squares | Roll: size; pitch: color | 0 |
+| EYES | [Eyeballs](../include/EyeballScene.h) — a pair of eyes looking at the viewer | Roll/pitch: pupil direction; ThrustIn: blink | 0 |
+| STAR | [Shooting Stars](../include/ShootingStarsScene.h) — fading, randomly directed stars | Roll: number of stars; pitch: speed; swipe: super-star in swipe direction | 60 |
+| PAC | [Pacman](../include/Pacman1Scene.h) — large chomping figure | Roll: speed; pitch: vertical position | 0 |
+| POND | [Reflecting Pond](../include/ReflectingPondScene.h) — water, reflections and ripples | Either thrust: ripple; swipe: skipping stone or bubble trail; single-click toggles swipe effect | 73 |
+| SCOPE | [Oscilloscope](../include/OscilloscopeScene.h) — reference, adjustable sine wave and result | Single-click cycles four modes; roll: frequency or phase; pitch: amplitude in frequency modes | 0 |
+| SPIRL | [Archimedean Spiral](../include/ArchimedeanSpiralScene.h) — spiral with traveling color boundary | Roll: fill speed; pitch: vertical scale; single-click toggles bounce/wrap of the color boundary | 0 |
+| FIREW | [Fireworks](../include/FireworksScene.h) — rising rockets and falling explosion showers | Roll: gravity; pitch: interval between launches | 10 |
+| MARBL | [Pixel Marbles](../include/PixelMarblesScene.h) — 120 colorful rolling marbles and obstacles | Roll/pitch: tilt virtual board; single-click cycles board shapes | 0 |
+| HIKE | [BeeScene](../include/BeeScene.h) — two hikers disturb a bee nest, then escape | Automatic story; no interactive scene controls | 0 |
+| F.LED | [FastLEDScene](../include/FastLEDScene.h) — six ambient animations | Single-click: next effect; ThrustIn in FlowField: change emitter mode | varies |
 
-- [BeeScene](../include/BeeScene.h) - Scrolling hiking stick figures encounter bees.  
-    - No user controls.  Demonstrates simple frame animation using sprites.
+Blur in this table is the scene default before the global DIFFO adjustment
+and pot-defined minimum. The source header is authoritative when tuning.
 
-- [Checkerboard](../include/CheckerBoardScene.h) -  Displays a checkerboard with varying size and color.
-    - User controls checkerboard size and color with pose controls.
- 
-- [Eyeballs](../include/EyeballScene.h) - A pair of eyes looking at you that move/blink.
-    - User controls pupil position and blink with pose and thrust gesture.
-    - The eyeballs are an animation from MyLibraries/MyGraphics/src/graphicsAnimations that build on the graphicsComposite and graphicPrimitives classes.
+### Notes on the interactive effects
 
-- [Fireworks](../include/FireworksScene.h) - Watch firework rockets ascend and explode into colorful showers that gravity pulls back down to the ground.
-    - User controls rate of launches and gravity effect on explosion shower with pose controls.
-    - Fireworks is from animations in MyLibraries->MyGraphics.  Each firework "star" is structure from the MyLibraries/MyGraphics/src/graphicsParticles class.  The structure contains the position/speed, color/brightness, age, and gravity affecting the star path.
+**Checkerboard, Eyeballs, Shooting Stars, Pacman and Fireworks** are
+relatively thin scene wrappers around the original MyGraphics animation
+engine. They translate scene-specific inputs into settings and delegate
+drawing to `GraphicsAnimations`. Firework stars and shooting stars use
+the shared particle infrastructure. Many of these scenes demonstrate how
+the same pose can control entirely different effects.
 
-- [Pixel Marbles](../include/PixelMarblesScene.h) - Player controls hundreds of marbles rolling across boards with various obstacles.  
-    -  Direction/speed controlled with pose controls (like tilting a horizontal board, "gravity" rolls them to the low side of the board).  
-    - Select different boards with singleClick.  Tilt the "board" with roll left/right, pitch up/down.
-    - A separate [MarbleEngine](../include/MarbleEngine.h) class is called to manage the marble movement.  The class holds a marble structure array and an obstacle map for the board to hold each marbles's position, speed, possible next position sites, etc.   Obstacles are easily defined by preloading the obstacle map with the OBSTACLE_CELL marker.
-    - Note that this is not a true physics simulation (no kinetic energy transfer, etc.).
+**Reflecting Pond** separates user interaction (thrust drops, swipe bubble
+or skipping-stone effects) from the mathematical renderer. The latter
+combines waves of different wavelengths and directions rather than solving
+a physical water simulation. See [pond rendering](Algorithms.md#reflecting-pond).
 
-- [Oscilloscope](../include/OscilloscopeScene.h) - Oscilloscope display with Sinewaves.  One reference sinewave, one user controlled sinewave (amplitude/frequency/phase) and one resultant sinweave from either adding or subtracting the user's sinewave from the reference.
-    - User controls amplitude, phase, frequency of channel-2 with pose controls.  SingleClick to move from a+b to a-b and phase or frequency control.
+**Oscilloscope** is a visualization of sine-wave superposition, not a
+hardware oscilloscope. It draws sample values across x and connects
+widely spaced samples with line segments. The reference is fixed; the
+four modes are F+ (frequency/sum), F− (frequency/difference), P+
+(phase/sum), P− (phase/difference). In the phase modes amplitude and
+frequency are fixed and roll varies phase. High-amplitude results may
+extend beyond the visible display.
 
-- [Pacman](../include/Pacman1Scene.h) - Giant chomping Pacman moves across the display.  
-    - User controls vertical position and speed with pose controls.
-    - This animation is from the MyLibraries/MyGraphics/src/graphicsAnimaitons class.
+**Archimedean Spiral** samples a spiral whose radius grows with its angle.
+Vertical scaling changes the apparent aspect ratio and can invert the
+spiral for a flipping effect. The moving boundary separates two colors;
+at an endpoint a new randomly generated color is introduced. Bounce
+mode reverses the direction of the boundary, while continuous mode wraps
+it around. The previous direction determines the continuous fill direction
+when switching modes.
 
-- [Reflecting Pond](../include/ReflectingPondScene.h) -  A looking-down view of a tranquil pond scene.
-    - User creates pond ripples, skipping stone ripples and bubble trails with thrust and swipe gestures.
-    - This is the most compute intensive scene of the collection and renders at ~20fps.  Pond "waves"
-    are generated by launching multiple waves from different angles and computing wave color depending 
-    on the wave height at any given location.  The highest peaks being colored white to produce a
-    shimmering effect.
-    - Effects like ripples are added by injecting a radiating wave at a point and decaying it over time.
-    - The ReflectingPondScene class mainly controls the user inputs (injecting ripples, skips, bubbles)
-    and calls the ReflectingPondCore class to compute and combine the various waves.
+**Pixel Marbles** uses `MarbleEngine` to move marbles, record occupancy and
+avoid other marbles/obstacles. The five boards are empty, diamond, pegs,
+baffles and funnel. Single-click changes board and repopulates marbles.
+It is a visually convincing simplification rather than a full rigid-body
+physics simulation. See [marble motion](Algorithms.md#marble-motion-and-collision-avoidance).
 
-- [Shooting Stars](../include/ShootingStarsScene.h) -  A scene that uses a relatively high diffuser
- setting to generate randomly directed, and colored,  "shooting-stars" who's intensity decays with time.
-    - User controls the number of stars and speed with pose controls.  A swipe gesture will generate a
-    "super-star" that streaks across the screen along the swipe direction.
-    - The animation, like Fireworks, is from the MyLibraries/MyGraphics/src/graphicAnimations class.
+**BeeScene** demonstrates frame-based sprites, a side-scrolling background,
+a coordinated story and bee particles. See
+[sprites and camera](Algorithms.md#beescene-sprites-and-camera).
 
-- [Test Patterns](../include/TestScene.h) - Various display test patterns for checking pixel addressing and color.
-    - Each test pattern is listed in the test sub-menu. 
-    - The patterns are simple (pixels, lines, diagonals, color bands) and make it easy to verify rendering coordinate mapping, RGB values, screen uniformity, etc.
+## GAMES
 
+| Menu | Goal | Control |
+| --- | --- | --- |
+| BUMPR | [Colliding Pixels](../include/CollidingPixelsScene.h) — time a thrust to coincide with two moving pixels meeting; complete 15 rounds | ThrustIn to attempt; single-click during retry window to replay level; otherwise restart |
+| ROAST | [Marshmallow Roast](../include/MarshmallowRoastScene.h) — reach 100% doneness without burning; lowest time wins | Pitch controls stick and marshmallow height; single-click on result starts again |
+| MAZE | [Marble Maze](../include/MarbleMazeScene.h) — tilt through maze to green finish without falling into red holes | Roll/pitch to move; single-click while playing selects next maze; on result/failure retries current maze |
 
-### The current PixelPanel games list includes:
+### Colliding Pixels
 
-- [Colliding Pixels](../include/CollidingPixelsScene.h) - Two pixels move around the screen.  Player uses the wand thrustIn gesture when the pixels meet.  Points based on how close the pixels are when the player thrusts.
-    - The user is allowed to re-do a level on a miss by singleClicking within RETRY_MS else that round's score and the overall best-score are displayed.
-    - If the user completes the final round, the round score and top score are displayed.
-    - The two pixels are given an initial direction and velocity and path-function (some are
-    straight-line, some are sinewave paths).  The pixels will reflect off the panel outer edges.
-    - A pair of external Python scripts (written by chatGPT) are available to generate the required
-    makeTrajectory/makeSineTrajectory/makeReflectedTrajectory calls in [CollidingPixelScene.cpp](../src/CollidingPixelsScene.cpp)
-    that set up a pair of pixels that are guaranteed to cross after a given time period.  See the 
-    <project>./scripts directory for the scripts and README files.
+The game has a countdown before each round. Straight, reflected and sinusoidal
+trajectories get progressively more challenging. Only the first ThrustIn
+during play counts; distance between the two positions at the attempt determines
+the score. A missed round presents a seven-second retry screen after its brief
+result screen. Success advances to the next round; after the last success or
+an expired retry window, the game displays total and best scores.
 
-- [Marshmallow Roast](../include/MarshmallowRoastScene.h) - This is a scene with a campfire, a marshmallow
-on a moveable stick held by an off-screen camper.  The camper tries to brown the marshmallow, without
-starting it on fire, in the shortest amount of time.  
-    - They have only one control:  wand-pitch, which controls the marshmallow roasting stick position.  
-    - Occasionally the fire will have a flare-up which raises the temperature.  The player must raise 
-    their marshmallow to avoid overheating it and setting it on fire.
-    - If the marshmallow burns, drops off the stick into the fire, and the round is over.
-    - Round score and overall best score are displayed at the end of each successful round.
-    - The game uses a simplified physics model that sets a heat value based on distance from the fire's
-    base.  The marshmallow absorbs heat and it's internal temperature rises over time.  If the
-    temperature exceeds an ignition threshold, the marshmallow bursts into flames.
-    - The game shapes are drawn using primitives from the MyLibraries/MyGraphics/src/graphicPrimitives class.
+The round designer can use the supplied Python scripts to construct and
+check new paths. See [trajectory design](Algorithms.md#colliding-pixels)
+and the two README files in [scripts](../scripts).
 
-- [Marble Maze](../include/MarbleMazeScene.h) -  A "tilting-board" is set up with barriers, drop-holes,
-and  start and finish location markers.
-The player starts with their marble at the maze start point and uses the pose controls (roll left/right, 
-pitch up/down) to move the marble around the board toward the finish location.  If the player drops into
- one of the drop-holes, the game is over.  Once they make it to the finish, their time, and the overall
-  best time, is displayed on a results screen.
-    - The game is essentially the PixelMarblesScene with the added capability of detecting drop-holes and 
-the extra game code for recording time results and game-over conditions.
+### Marshmallow Roast
 
-## Notable Items
+The height of the marshmallow above the coals controls heating; heat is
+absorbed over time, causing the marshmallow to brown. Random flare-ups
+increase fire intensity, so the player must react before ignition.
+Smoke indicates increasing temperature. If the marshmallow burns, raise
+the stick to release it and watch sparks as it falls into the fire.
+Successful rounds display the current and best time. Burned rounds are
+unscored. See [heat and roasting states](Algorithms.md#marshmallow-roast).
 
-- Game scores are only retained while the PixelPanel is powered on.  Scores reset after reboot.
+### Marble Maze
+
+The maze uses the same physics engine as Pixel Marbles with one marble and
+slower gravity/higher drag. Maze walls occupy the engine's obstacle grid;
+holes and the finish are passable cells with game-specific meaning. There
+are four levels in [mazes.h](../include/mazes.h). On reaching the finish
+the elapsed and best times are displayed; a hole ends the round. See
+[maze maps](Algorithms.md#marble-maze).
+
+### Score retention
+
+All scores are RAM-only, with no persistence to flash. BUMPR retains
+its best score even after leaving the game and returning (until reset/power
+cycle). ROAST resets its best time when re-entering the scene; MAZE also
+resets best on scene entry or changing levels. All retain their own best
+during retries within the applicable session.
+
+## F.LED effect order (also Ambient mode)
+
+| Effect | Implementation concept | Preferred blur |
+| --- | --- | ---: |
+| [Bouncing Balls](../src/FastLEDAnimations/BouncingBalls.cpp) | Five independent gravity-driven balls, damped bounces and subpixel shading | 30 |
+| [Fading Dots](../src/FastLEDAnimations/FadingDots.cpp) | Random colored pixels fade into black | 70 |
+| [Noise](../src/FastLEDAnimations/FastLEDNoise.cpp) | Time-varying coherent noise maps to HSV hue | 70 |
+| [FlowField](../src/FastLEDAnimations/FlowField.cpp) | Color emitters advected by fixed-point noise-driven flow; thrust cycles emitter mode in manual F.LED | 70 |
+| [Wave2d](../src/FastLEDAnimations/Wave2d.cpp) | FastLED's 2D wave simulation with periodic impulses, cylindrical X boundary, 2× supersampling and five-point stencil | 70 |
+| [FireMatrix](../src/FastLEDAnimations/FireMatrix.cpp) | Moving noise with height-dependent attenuation and a fire palette | 10 |
+
+Bouncing Balls is described further in [Selected algorithms](Algorithms.md#bouncing-balls).
+For measured performance and the rationale for Wave2d settings see
+[Testing and lessons learned](TestingAndLessons.md).
+
+## TEST
+
+Test patterns do not appear in the SCENE list. They are reached through the
+TEST submenu and share one TestScene object that delegates to
+[TestPanel](../src/TestPanel.cpp). See the
+[commissioning checklist](TestingAndLessons.md#display-commissioning).

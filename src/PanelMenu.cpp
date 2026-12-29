@@ -6,7 +6,6 @@ namespace {
     // Five characters maximum per item for the 30x30 display.
     const char* const MAIN_ITEMS[]  = { "SCENE", "GAMES", "SETUP", "TEST"};
 
-    // These two lists are placeholders for future action handling.
     const char* const PANEL_ITEMS[] = { "BRITE", "DIFFO" };
     const char* const TEST_ITEMS[]  = {
         "CORNR", "ROWS", "COLS", "BAND", "COLOR", "PIXEL", "DIAG"
@@ -105,7 +104,6 @@ void PanelMenu::changePage(MenuPage page, const PanelController& controller) {
 }
 
 // One click means "enter highlighted item".
-// Only entering an animation/test requests an application action.
 MenuAction PanelMenu::push(const PanelController& controller) {
     MenuAction action{};
     if (currentView != MenuView::List) return action;
@@ -158,7 +156,6 @@ void PanelMenu::pop() {
     resetNavigation();
 }
 
-
 MenuAction PanelMenu::adjustValue(MenuDirection direction)
 {
     MenuAction action{};
@@ -184,20 +181,6 @@ MenuAction PanelMenu::adjustValue(MenuDirection direction)
 
     return action;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 MenuAction PanelMenu::processPose(const WandPacket& packet, const PanelController& controller) {
     MenuAction action{};

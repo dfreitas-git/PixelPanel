@@ -1,9 +1,7 @@
 #include "FastLEDScene.h"
 
 // Preserve the existing PanelController construction interface.
-FastLEDScene::FastLEDScene(GraphicsAnimations& animations) {
-    (void)animations;
-}
+FastLEDScene::FastLEDScene() { }
 
 void FastLEDScene::startActiveAnimation() {
     fill_solid(leds, NUM_LEDS, CRGB::Black);

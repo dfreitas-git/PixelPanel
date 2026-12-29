@@ -1,0 +1,17 @@
+digraph RoastStates {
+
+graph [bgcolor="#ffffff", pad=0.18, nodesep=0.34, ranksep=0.42, fontname="DejaVu Sans", fontsize=12];
+node [shape=box, style="rounded,filled", fillcolor="#eaf1f7", color="#52758d", fontname="DejaVu Sans", fontsize=12, margin="0.14,0.10", penwidth=1.25, fontcolor="#182c3b"];
+edge [color="#50697b", fontname="DejaVu Sans", fontsize=10, fontcolor="#314b5d", arrowsize=0.7, penwidth=1.3];
+
+    roast [label="Roasting\nHeat + doneness + flares", fillcolor="#e6f5e9"];
+    burn [label="Burned\nReset fire intensity", fillcolor="#fdf3dc", color="#b58735"];
+    lift [label="Raise stick\nReach drop height"];
+    drop [label="Release / fall\nImpact + sparks"];
+    result [label="Result\nTime + best OR BURN! NO SCORE", fillcolor="#d4e8fa"];
+    roast -> result [label=" doneness ≥ 100"];
+    roast -> burn [label=" ignition timer ≥ 0.75 s"];
+    burn -> lift; lift -> drop; drop -> result [label=" end spark sequence"];
+    result -> roast [label=" single-click", constraint=false];
+
+}

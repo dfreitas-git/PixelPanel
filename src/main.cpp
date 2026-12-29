@@ -1,38 +1,7 @@
  
-/* PixelPanel : ESP32 code written in the Arduino PlatformIO IDE.
+// PixelPanel : ESP32 code written in the Arduino PlatformIO IDE.
+// See project ./README.md for full details 
 
-The code controls a 30x30 ws2812 pixel array (made up of five strips of 180 LED's each).
-The pixels are addressed as row-0 at the bottom, row-29 at the top, column-0 at the left, 
-column 29 at the right.  So like quadrant-0 of a cartesian coordinate system.
-
-The PixelPanel communicates with a separate wand via ESP-NOW wireless protocol.  The wand
-will be used to control what scenes are displayed on the panel, and to interact with the 
-scenes (the wand will transmit orientation, acceleration so gestures may be used to control
-scene parameters).
-
-The PixelPanel has a software controlled diffuser screen which may be moved closer/farther 
-from the LEDs to produce different visual blurring effects.
-
-To add a new scene do the following:
-    1) Create  SceneName.h (or copy an existing one as a template)
-        - Edit/add class name
-        - instantiate private settings{}
-        - Update name() method with mens name
-    2) Create SceneName.cpp (or copy an existing one as a template)
-        - Edit/add processPose code,
-        - Edit/add processGesture code
-        - Edit/add render call
-    3) Edit the graphicsAnimation function to add settings structure, modify the animation function to use the settings
-    4) Update main.cpp
-       - #include SceneName.h
-       - instantiate scene object
-       - register scene with addScene in setup
-
-
-I am collaborating with chatGPT in designing and coding this project.
-
-dlf  9/22/2026
-*/
 
 #include <Arduino.h>
 #include <WiFi.h>
@@ -96,7 +65,7 @@ PixelMarblesScene pixelMarblesScene(gPrim);
 BeeScene beeScene(gPrim);
 
 // These are based on fastLED library
-FastLEDScene fastLEDScene(gAnim);
+FastLEDScene fastLEDScene;
 
 // test scenes
 TestScene testScene(testPanel);
@@ -177,7 +146,13 @@ void setup() {
     pinMode(35, INPUT);
 
     // Set up the diffuser servos
-    diffuser.begin();
+    if(!diffuser.begin()) {
+        Serial.println(F("Fatal: Diffuser PWM initialization error."));
+
+        while (true) {
+            delay(1000);
+        }
+    }
 
     // Set up ESP-NOW
     if (!panelRadio.begin(WAND_MAC)) {
@@ -352,7 +327,7 @@ void loop() {
             totalLoopUs = 0;
             maxLoopUs = 0;
             lastReport = millis();
-            Serial.printf("Free heap: %u, Minimum free heap: %u\n",
+            Serial.printf("Free heap: %u, Minimum free heap: %u, Maximum alloc heap: %u\n",
               ESP.getFreeHeap(),
               ESP.getMinFreeHeap(),
               ESP.getMaxAllocHeap());

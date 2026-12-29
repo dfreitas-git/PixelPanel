@@ -1,0 +1,28 @@
+digraph MainLoop {
+
+graph [bgcolor="#ffffff", pad=0.18, nodesep=0.34, ranksep=0.42, fontname="DejaVu Sans", fontsize=12];
+node [shape=box, style="rounded,filled", fillcolor="#eaf1f7", color="#52758d", fontname="DejaVu Sans", fontsize=12, margin="0.14,0.10", penwidth=1.25, fontcolor="#182c3b"];
+edge [color="#50697b", fontname="DejaVu Sans", fontsize=10, fontcolor="#314b5d", arrowsize=0.7, penwidth=1.3];
+
+    start [label="setup()\nInitialize / register / boot mode", fillcolor="#e6f5e9"];
+    sample [label="Sample pots if due"];
+    more [label="Queued packet?", shape=diamond, style=filled, fillcolor="#fdf3dc", margin=0.06];
+    event [label="Dequeue packet\nRecognize new event"];
+    mode [label="Ambient mode?", shape=diamond, style=filled, fillcolor="#fdf3dc", margin=0.06];
+    ambient [label="Double-click exits Ambient\nOther inputs ignored"];
+    interactive [label="Route button / gesture\nThen pose to menu or scene"];
+    render [label="Clear on mode boundary\nRender active scene OR menu", fillcolor="#d4e8fa"];
+    diffuser [label="Compute diffuser request\nClamp and apply"];
+    output [label="PixelOutput::show()\nPack GRB / start all channels\nWait for completion", fillcolor="#e6f5e9"];
+    start -> sample -> more;
+    more -> event [label=" yes"];
+    event -> mode;
+    mode -> ambient [label=" yes"]; mode -> interactive [label=" no"];
+    again [label="Next queued packet", shape=ellipse, style=filled, fillcolor="#f3f7f9"];
+    ambient -> again; interactive -> again; again -> more [constraint=false];
+    {rank=same; ambient; interactive}
+    more -> render [label=" no"];
+    render -> diffuser -> output;
+    output -> sample [label=" next loop", constraint=false];
+
+}

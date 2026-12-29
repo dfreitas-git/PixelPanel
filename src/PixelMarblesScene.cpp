@@ -177,9 +177,18 @@ void PixelMarblesScene::render(PixelFramebuffer& fb) {
 
     const uint32_t now = millis();
 
-    while (now - lastPhysicsMs_ >= PHYSICS_PERIOD_MS) {
+    // Additional protection on millis underflow.  Never allow an animation to lock
+    // out the processor having to catch up on an arbitrarily large backlog.
+    constexpr int MAX_CATCHUP_STEPS = 5;
+    int steps = 0;
+
+    while(now - lastPhysicsMs_ >= PHYSICS_PERIOD_MS && steps < MAX_CATCHUP_STEPS) {
         lastPhysicsMs_ += PHYSICS_PERIOD_MS;
         marbleEngine_.update(PHYSICS_PERIOD_MS / 1000.0f);
+        ++steps;
+    }
+    if (now - lastPhysicsMs_ >= PHYSICS_PERIOD_MS) {
+        lastPhysicsMs_ = now;
     }
 
     if (now - lastRenderMs_ < RENDER_PERIOD_MS)

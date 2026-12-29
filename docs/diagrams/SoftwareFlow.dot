@@ -1,0 +1,35 @@
+digraph SoftwareFlow {
+
+graph [bgcolor="#ffffff", pad=0.18, nodesep=0.34, ranksep=0.42, fontname="DejaVu Sans", fontsize=12];
+node [shape=box, style="rounded,filled", fillcolor="#eaf1f7", color="#52758d", fontname="DejaVu Sans", fontsize=12, margin="0.14,0.10", penwidth=1.25, fontcolor="#182c3b"];
+edge [color="#50697b", fontname="DejaVu Sans", fontsize=10, fontcolor="#314b5d", arrowsize=0.7, penwidth=1.3];
+
+    wand [label="PixelPanelWand\nPose + events", fillcolor="#e6f5e9"];
+    radio [label="PanelRadio\nESP-NOW callback"];
+    queue [label="8-packet RTOS queue", shape=cylinder, style=filled, fillcolor="#fdf3dc", color="#b58735"];
+    main [label="main.cpp\nApplication coordinator", fillcolor="#d4e8fa", penwidth=2];
+    menu [label="PanelMenu\nNavigate / render"];
+    ctrl [label="PanelController\nActive Scene*"];
+    scene [label="Scene / game\nUpdate and render"];
+    fb [label="PixelFramebuffer\n30 × 30 logical RGB", shape=cylinder, style=filled];
+    out [label="PixelOutput\nMap + brightness + RMT"];
+    leds [label="5 LED data streams\n900 pixels", fillcolor="#e6f5e9"];
+    pots [label="Physical pots", fillcolor="#e6f5e9"];
+    dif [label="Diffuser\nClamp + PWM"];
+    servo [label="4 servos", fillcolor="#e6f5e9"];
+    wand -> radio [label=" wireless"];
+    radio -> queue [label=" validate / enqueue"];
+    queue -> main [label=" dequeue / dedupe"];
+    main -> menu [label=" menu input"];
+    menu -> main [label=" MenuAction", constraint=false];
+    main -> ctrl [label=" dispatch"];
+    ctrl -> scene [label=" virtual calls"];
+    menu -> fb [label=" draw"]; scene -> fb [label=" draw"];
+    fb -> out -> leds;
+    pots -> main [label=" sample", constraint=false];
+    main -> dif [label=" position"]; dif -> servo;
+    main -> out [label=" show()", constraint=false, style=dashed];
+    {rank=same; menu; ctrl; dif}
+    {rank=same; scene; servo}
+
+}

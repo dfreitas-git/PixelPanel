@@ -1,98 +1,111 @@
 # PixelPanel
 
-The PixelPanel is a 30x30 ws2812 pixel array (made up of five strips of 180 LED's each).
-It utilizes a unique servo controlled diffuser who's distance from the LED grid is individually 
-controlled by the PixelPanel scenes, games, and menus.  This allows crisp LED display for text and 
-shapes (i.e. menus, high-sharpness scenes) and very soft focus for more ethereal scenes. 
+PixelPanel is a portable 30 × 30 WS2812 LED display (900 pixels) with an interactive
+wireless wand and an unusual optical feature: a motorized diffuser. Four
+servo-driven rack-and-pinion mechanisms move the diffuser toward or away from
+the LEDs. Close spacing gives readable menus, text and sharp graphics; more
+spacing blends neighboring pixels into softer, more organic effects.
 
-The PixelPanel communicates with a hand-held, IMU based, wand via ESP-NOW wireless protocol.  The wand
-is used to control what scenes are displayed on the panel, navigate the menu system, and to interact with the 
-scenes (the wand will transmit pitch/roll pose orientation, acceleration and gestures used to control
-scene parameters).  The PixelPanel boots up into "Ambient Mode" where animations from the FastLED scene
-are automatically cycled through once a minute.  The wand is not required for this.
+The separate PixelPanelWand
+uses an IMU to measure orientation and recognize gestures. It sends pose,
+gestures and button events to the panel over ESP-NOW. Use the wand to navigate
+menus, manipulate animations and play games.
 
-The PixelPanel requires only a single +5v@10A supply .  For outdoor use, an adapter that plugs into a 60v/5Ah 
-tool battery (feeding a 60v->5v converter) is used and will run the panel comfortably for about eight hours 
-(same as the wand battery duration).   For debugging or indoor use, the Panel is connected to a
-110v->5v power supply.
+At power-up, the panel enters **Ambient mode**, automatically cycling through
+six FastLED-based animations, nominally one minute each. No wand is required
+for this mode. Double-click the wand button to enter the main menu; double-click
+again from the main menu to return to Ambient mode.
 
-The circuitry used to drive the panel is very simple:  An ESP32 Dev module, a pair of 3.3v->5v level shifters,
-and a servo-driver board.  The complexity is in the software which implements a menu system, the wireless
-communication,  diffuser positioning, LED streaming, active-scene management, and individual scene rendering and 
-game state machines.  
+![PixelPanel front view](docs/images/PanelFront.png)
 
-VSCode/PlatformIO is the development environment used.  All files are gitHub revision controlled with library
-versions pinned and code releases tagged providing a consistent checkout/build.
+The controller is a dual-core ESP32 Dev Module, with 3.3 V-to-5 V level shifters
+for the five LED data streams and an I²C servo driver for the diffuser. The
+panel uses a regulated 5 V supply and can run from an AC-powered supply or a
+tool battery with a suitable buck converter. Typical measured consumption was
+ranged between approximately 5w to a high of 35 W; see the [hardware notes](docs/Hardware.md#power-supply-and-power-routing)
+for the important limits of the power design.
+
+Most of the complexity is in the firmware: radio input, menu navigation,
+scene selection, diffuser positioning, LED transmission, animation algorithms
+and game state machines. This documentation explains the system at that
+level, rather than duplicating the C++ implementation.
 
 ## Documentation roadmap
 
-### Hardware
-- [Hardware](./docs/Hardware.md) — LED placement, power supply, schematic, and physical build photographs.
+### Hardware and operation
+- [Hardware](docs/Hardware.md) — electronics, schematic, construction, power and lessons learned.
+- [User interface](docs/UserInterface.md) — quick-start controls, navigation, radio events and setup adjustments.
 
-### Software Architecture and Class Overview
-- [Software](./docs/SoftwareArchitecture.md) — main.cpp, task scheduling, framebuffer ownership, and RMT transmission.
-
-#### User Interface
-- [UserInterface](./docs/UserInterface.md) — Menu navigation, PanelController, wand communication, and diffuser control.
-
-#### Graphics Infrastructure
-- [GraphicsInfrastructure](./docs/GraphicsInfrastructure.md) — GraphicsPrimitives, coordinate conventions, sprite rendering, and framebuffer mapping.
-
-#### Scene Architecture
-- [SceneArchitecture](./docs/SceneArchitecture.md) — The virtual base class, scene lifecycle, and pose/gesture interfaces, Ambient FastLED animations.
-
-#### Scenes and Games
-- [ScenesAndGames](./docs/ScenesAndGames.md) — Individual algorithms, state machines, and interesting implementation decisions.
+### Software
+- [Software architecture](docs/SoftwareArchitecture.md) — program flow, responsibilities, packet queue and timing.
+- [Graphics infrastructure](docs/GraphicsInfrastructure.md) — coordinate conventions, framebuffer, physical LED mapping and RMT transmission.
+- [Scene architecture](docs/SceneArchitecture.md) — polymorphic scene interface, lifecycle, adding an animation, FastLED integration.
+- [Scenes and games](docs/ScenesAndGames.md) — menu names, controls and behavior for every scene and game.
+- [Selected algorithms](docs/Algorithms.md) — pond rendering, sprite choreography, marble motion and game state machines.
+- [Testing and lessons learned](docs/TestingAndLessons.md) — bring-up, performance measurements, design tradeoffs and troubleshooting.
 
 ## Building the firmware
 
-The project was developed in VSCode using PlatformIO. The build configuration is
-in `platformio.ini`.
+The project was developed on macOS with VSCode and PlatformIO. The authoritative
+build configuration is [platformio.ini](platformio.ini).
 
-| Setting | Configuration in the supplied firmware |
+| Setting | Configuration in this checkout |
 | --- | --- |
 | Environment / board | `esp32dev` |
-| Platform / framework | `espressif32` / Arduino |
-| Shared library | `symlink://../MyLibraries/MyGraphics` |
-| Shared library | `symlink://../MyLibraries/PixelPanelCommon` |
-| Serial monitor | 115200 baud |
-| USB build flags | `ARDUINO_USB_MODE=1`, `ARDUINO_USB_CDC_ON_BOOT=1`, `-D ROWS=30`, `-D COLUMNS=30` |
-| PWM library | Adafruit PWM Servo Driver Library, `@^3.0.3` |
-| FastLED library | FastLED, `@^3.10.10` |
-| Serial Monitor | `monitor_drt = 0`, `monitor_rts = 0` |
+| Platform | `espressif32@6.13.0` |
+| Framework | Arduino |
+| Shared libraries | `symlink://../MyLibraries/PixelPanelCommon`, `symlink://../MyLibraries/MyGraphics` |
+| Servo driver | Adafruit PWM Servo Driver Library `@3.0.3` |
+| FastLED | `@3.10.10` |
+| Build flags | `-D ROWS=30`, `-D COLUMNS=30` |
+| Serial monitor | 115200 baud; `monitor_dtr = 0`, `monitor_rts = 0` |
 
-The shared library (files can be found at: https://github.com/dfreitas-git/MyLibraries) must be present relative to the project directory:
+Place the [MyLibraries](https://github.com/dfreitas-git/MyLibraries) repository
+alongside the PixelPanel repository:
 
 ```text
-PixelPanel/
+parent/
+  PixelPanel/
     platformio.ini
     include/
     src/
-    README.md
     docs/
-MyLibraries/
+    scripts/
+  MyLibraries/
+    MyGraphics/
+      src/
     PixelPanelCommon/
-        src/
-            WandProtocol.h
+      src/
+        WandProtocol.h
 ```
 
-1. Open the PixelPanel project in PlatformIO.
-2. Update `upload_port` and `monitor_port` to match your ESP32 Dev Board USB serial device
-   (the checked-in settings are specific to the original Mac), or allow
-   PlatformIO to detect the port if appropriate.
-3. Configure the devices' actual station MAC addresses in the shared
-   `WandProtocol.h`. Ensure both wand and PixelPanel are built with a compatible
-   copy of this header; the supplied version is protocol v4.
-4. Build and upload to the ESP32 Dev board.
-5. Use the wand doubleClick to exit Ambient mode and enter the main menu display.
+1. Clone or check out both repositories. The comment in `platformio.ini`
+   identifies MyLibraries tag `v1.0` as tested; check out that tag in the
+   MyLibraries repository (e.g. `git -C MyLibraries checkout v1.0` from
+   the parent directory).
+2. Open PixelPanel in VSCode/PlatformIO.
+3. Update `upload_port` and `monitor_port` to the actual USB serial port
+   on your development computer, or remove those overrides for auto-detection.
+4. Verify the actual station MAC addresses and a compatible protocol definition
+   in the shared `WandProtocol.h` for **both** devices.  The rev1.0 MyLibrary
+   uses version-4 of the wand protocol.
+5. Build and upload; observe the startup serial output and use the panel's TEST
+   menu to verify output mapping and color before running brighter scenes.
+6. With the wand connected, double-click to leave Ambient mode.
 
-The current `platformio.ini` has the pinned Espressif platform version and library versions. 
-Note that MyLibraries is a separate git repository that has been tagged.  After creating your
-local git repository with git init, you can use "git checkout \<tag-version\>" to populate 
-the MyLibraries files.
-Preserve these known-working local toolchain and library versions when reproducing the build, especially
-because the firmware uses the channel-based Arduino LEDC API and the older ESP-NOW send-callback signature.
+For reproducibility, preserve the tested PlatformIO platform and FastLED
+versions. The Adafruit caret constraint permits compatible updates; the
+symlink dependencies follow whatever is checked out locally. Record the full
+resolved versions/commit IDs when tagging a firmware release. The application
+uses the legacy RMT driver API and the older ESP-NOW receive-callback signature,
+so toolchain upgrades should be tested rather than assumed compatible.
+
+The repository targets a particular 30 × 30 panel. Although the build flags
+define `ROWS` and `COLUMNS`, multiple parts of the firmware assume that geometry,
+including the RMT layout, menu font, maze data and pond renderer.
 
 ## Credits
 
-- Built by Dan Freitas, December 2026, in collaboration with ChatGPT during design and coding of this project.
+Built by Dan Freitas, December 2026, in collaboration with ChatGPT during
+the design and coding of this project. FastLED examples adapted into this
+project retain their original attribution in the corresponding source files.

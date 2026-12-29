@@ -8,6 +8,8 @@ void ReflectingPondScene::begin() {
     pond.setShimmerStrength(1.0f);
     pond.setShimmerThreshold(0.93f);
     pond.setShimmerSpeed(1.0f);
+    bubbleRunning = false;
+    skipRunning = false;
 }
 
 void ReflectingPondScene::processGesture(const GestureEvent& event) {

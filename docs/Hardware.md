@@ -1,92 +1,135 @@
-
 # PixelPanel Hardware
 
 [Back to documentation roadmap](../README.md#documentation-roadmap)
 
-## Circuit Design
+## Circuit design
 
-The PixelPanel controller uses a dual-core ESP32 Dev Module to drive a
-30 x 30 LED matrix, organized as five-180 LED strips driven via the ESP32 RMT 
-interface.  The pixels are addressed as row-0 at the bottom, row-29 at the top,
-column-0 at the left, column 29 at the right.  Three-volt to five-volt level shifters 
-sit between the 3.3v ESP32 and the 5v LED strips.  Two potentiometers are included
-to manually adjust the diffuser panel distance and the LED brightness.  A PCA9685
-servo driver board (I2C controlled) is use to control the diffuser screen's
-four servo/rack&pinion gearboxes.  The 5v supply terminals are brought out to 
-a terminal strip where either an AC supply or battery-buck-converter supply
-is connected.  The circuit was simple enough that it was build on a standard
-PC-proto board rather than a custom PC-board.
+The controller uses an ESP32 Dev Module to drive a 30 × 30 grid of WS2812
+LEDs, arranged as five separate 180-pixel serpentine runs. Two level-shifter
+modules translate the five ESP32 data signals from 3.3 V logic to the LED logic
+level. Two potentiometers connect to ADC inputs and a PCA9685 I²C PWM board
+controls four diffuser servos. The circuitry is simple enough to assemble on
+a prototyping board rather than a custom PCB.
 
-*Panel Controller*
-![Alt text](./Images/PanelController.png "PixelPanel Controller")
+| Function | Connection |
+| --- | --- |
+| LED runs 0–4 (bottom to top) | GPIO 18, 19, 25, 26, 27 |
+| Minimum diffuser spacing potentiometer | GPIO 34 |
+| Global brightness potentiometer | GPIO 35 |
+| PCA9685 I²C data / clock | GPIO 21 / 22, as drawn in schematic |
+| Diffuser servos | PCA9685 channels 0–3, 50 Hz |
+| Supply | Regulated 5 V at the power distribution terminals |
 
-### Schematics
-![Alt text](./Schematics/PixelPanelSchematic.png "PixelPanel Schematic")
+Note: An 8200uF/25v capacitor was added at the Panel power inputs.  This
+was necessary to filter the large servo current spikes that were causing 
+enough IR drop to reset the ESP32.
+
+The schematic also includes convenient data and ground probe points for
+examining the strip signals with an oscilloscope. The installed wiring should
+be checked against the schematic before repair or replication. The supplied
+schematic image covers the controller (page 1); it is not a complete drawing
+of the battery converter, high-current distribution or servo power wiring.
+
+![Panel controller on prototyping board](images/PanelController.png)
+
+### Schematic
+
+[Open the full-resolution controller schematic](schematics/PixelPanelSchematic.png).
+
+![Controller schematic](schematics/PixelPanelSchematic.png)
 
 ## Mechanical design
 
-The PixelPanel is a shallow wooden box, approximately 60cm x 60xm in size,
-with a 30x30 grid of WS2812 LEDs mounted in the bottom of the box.  The box
-stands vertically with rotating feet at the bottom supporting it.  A narrow 
-frame, with a .020" thick white matte acrylic diffuser sheet mounted to it,
-slides inside the edges of the box and is mounted to four servo-controlled rack 
-and pinon gears (one in each corner).  This allows the diffuser to slide in 
-and out adjusting the distance between the LEDs and diffuser to control the 
-blurring amount.  
+The panel is a shallow wooden box approximately 60 × 60 cm, standing on
+rotating feet. A 0.020-inch white matte acrylic diffuser is mounted in
+a narrow frame that slides within the box. Four servo-driven rack-and-pinion
+assemblies, one at each corner, adjust its distance from the LED surface.
 
-*Rack & Pinion*
-![Alt text](./images/RackAndPinion.png "Rack & Pinion")
-*Mounted Servos*
-![Alt text](./images/MountedServos.png "Mounted Servos")
+![Panel with LEDs exposed](images/PanelLEDs.png)
 
-The tolerances are very tight between the box and frame so Oak hardwood was used
-for the frame.  Aluminum was considered, and would have definitely been easier to
-work with, and more stable, but it would have changed the esthetic too much
-so I decided to stick with the wood.
+The tolerances between the box and sliding frame are tight. Oak hardwood was
+chosen for the frame to retain the wooden appearance; aluminum would have
+been easier to keep straight and dimensionally stable. 3D-printed covers tidy
+the wiring and protect the exposed rack-and-pinion mechanisms.
 
-Appearance covers were 3d printed to tidy up the wiring servo/rack&pinion enclosures
-were added to prevent damage from anything accidentally bumping into them. 
+| Rack and pinion | Mounted servos |
+| --- | --- |
+| ![Rack and pinion](images/RackAndPinion.png) | ![Mounted servo assemblies](images/MountedServos.png) |
 
-*Box and Frame*
-![Alt text](./images/BoxAndFrame.png "PixelPanel Box and Frame")
-*Front view*
-![Alt text](./images/PanelFront.png "PixelPanel Front")
-*Rear view*
-![Alt text](./images/PanelRear.png "PixelPanel Rear")
+![Box and sliding frame](images/BoxAndFrame.png)
 
+| Front | Rear |
+| --- | --- |
+| ![Front of panel](images/PanelFront.png) | ![Rear of panel](images/PanelRear.png) |
 
-## Power supply and Power Routing
+### Diffuser calibration
 
-The LEDs and ESP32 require a 5v supply.  I wanted the PixelPanel to be portable 
-and have a self-powered option for using outdoors.  Each WS2812 can draw a maximum
-of 60mA.  With 900 of them that would have required a 270W supply.  By design, none
-of my scenes/games display an all white, full-intensity screen but this is definitely
-a design constraint since I am only using a 100w supply.  Actual measured power draw
-is around 30w.
+The software expresses spacing as a logical percentage, not an absolute
+distance: 0 is closest, 100 farthest. The physical potentiometer sets the
+minimum allowed position. The scene requests its own preferred amount of blur,
+possibly adjusted by a global menu offset.
 
-The supply will current limit at 100w so if a software error ever did create a peak-demand 
-display, no physical harm will occur.  The supply is also fused to protect the high-current 
-Lion battery driving it.  
+The four pulse endpoints, direction flags and PWM frequency are defined in
+[Diffuser.h](../include/Diffuser.h). The current servo endpoints are 200–500
+PCA9685 counts and the pulse direction is reversed in software. These values
+are calibrated for the original mechanism, not universal servo specifications.
+Verify the travel direction and usable range for each corner; do not assume
+software percentages are mechanical clearance measurements. Position feedback
+is not implemented: the controller sends a commanded position, not a measured one.
 
-To distribute power to the LEDs, solid core 12awg wire was mounted vertically on each side of 
-the LEDs and +5/gnd wires were soldered from the strips to the power rails.
-![Alt text](./images/PowerRails.png "Power Rail to LED Strip Connections")
+## Power supply and power routing
 
-## Notable Items
+The original panel was designed to be portable. A regulated 5 V supply feeds
+the LEDs and controller. For indoor operation an AC-powered supply is used;
+for outdoor operation a nominal 56/60 V-class, 5 Ah tool battery and buck
+converter were described during construction. The original runtime target was
+roughly eight hours; actual panel runtime depends on animation selection,
+brightness, servo activity, converter efficiency and usable battery capacity.
 
-- Initially I had bored holes all around the perimeter of the box as cooling holes that would vent
-the cavity between the LEDs and the diffuser screen.  It turned out, however, that the diffuser 
-needed to be very close to the LEDs for the minimum diffusion case.   That meant the holes ended up 
-being covered by the movable frame.  I ended up drilling holes in the back of the PixelPanel,
-horizontally, across the top and bottom to vent the LEDs.   This proved to be adequate, even without
-a fan, for the 900 LEDs as the Panel is typically drawing only about 30W and the LEDs are distributed 
-over a 60cm x 60cm area.
+The build notes identify a 100 W supply and ordinary measured (high LED activity animation) 
+consumption of approximately 35 W (about 7 A at 5 V). These are not the same as the theoretical
+maximum of the display:
 
-- Great care must be taken in mounting the diffuser sheet.  Any waves or bulges in the sheet will 
-result in an uneven diffusion amount, especially when the diffuser is pulled in tight to the LEDs.
+| Case | Approximate 5 V current | Power |
+| --- | ---: | ---: |
+| Typical pattern@ full-brightness pot setting | 7 A | 35 W |
+| Typical pattern@ half-brightness pot setting | 3.5 A | 17.5 W |
+| 100 W supply nameplate equivalent | 20 A | 100 W |
+| 900 LEDs × 60 mA (conservative full-white assumption) | 54 A | 270 W |
 
-- Allow some adjustability in the servo/Rack&Pinion mount as you need the diffuser frame to clear the 
-sides of the box and move smoothly without servo-bind.
+The 60 mA figure is a conservative assumption for the original LED type;
+actual strip current depends on the WS2812 variant. The normal scenes intentionally
+avoid sustained full-brightness, full-white operation. The brightness setting
+scales RGB values, but it does **not** measure current or enforce a calibrated
+power budget. Supply current limiting alone is not proof that wiring,
+connectors, LEDs or the source are protected in all fault conditions.
 
-- I had to 3d print light blocking plugs for the vent holes in the back of the panel.  These are plugs with offset baffles that block ambient light but allow air to flow through them.  Without these I was
-getting backlight sources shining through to the diffuser.
+The high-current battery supply is fused in the original build. Positive and
+ground bus wires run vertically along both sides of the matrix, with power
+injection connections soldered to the strips. This reduces reliance on the
+thin copper traces along the entire LED run.
+
+![Side power rails and LED strip connections](images/PowerRails.png)
+
+## Notable items from construction
+
+- The first cooling vents were drilled around the perimeter of the box. When
+  the diffuser was pulled close to the LEDs, its frame covered those openings.
+  Moving the vents to horizontal rows at the top and bottom of the back of the
+  box worked adequately in the author's observed ~30 W use without a fan.
+  This observation does not establish adequate cooling for higher loads.
+- Flatness of the thin diffuser sheet is critical. Waves or bulges are especially
+  noticeable in the minimum-spacing position.
+- Allow adjustment of the rack-and-pinion mounts. The four corners must move
+  together without the frame catching on the box or the servos binding.
+- Rear vent holes allowed ambient light to shine through the diffuser.
+  3D-printed plugs with offset baffles blocked the light while allowing airflow.
+- Evaluate diffusion on the actual display. A pixel-perfect simulation of the
+  graphics alone cannot reproduce the optical blending that makes the panel unique.
+- During testing, it was noted that the servo surge current was enough to cause panel
+  reboots when an ammeter had been inserted to measuring average current draw.  Further
+  measurements showed the 5v supply was degraded to 4.19v at the ESP32 after accounting 
+  for the IR drop in the test leads, DMM series resistance and the series diode to isolate 
+  the ESP32 Vin when both Vin and USB power are connected.  Given this, an 8200uF/25v 
+  capacitor was added to the Panel power connector to compensate for the momentary servo
+  surge.  That cured the panel reboot issue.

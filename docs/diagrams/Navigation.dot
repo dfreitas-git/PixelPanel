@@ -1,0 +1,18 @@
+digraph Navigation {
+
+graph [bgcolor="#ffffff", pad=0.18, nodesep=0.34, ranksep=0.42, fontname="DejaVu Sans", fontsize=12];
+node [shape=box, style="rounded,filled", fillcolor="#eaf1f7", color="#52758d", fontname="DejaVu Sans", fontsize=12, margin="0.14,0.10", penwidth=1.25, fontcolor="#182c3b"];
+edge [color="#50697b", fontname="DejaVu Sans", fontsize=10, fontcolor="#314b5d", arrowsize=0.7, penwidth=1.3];
+
+    ambient [label="Ambient mode\nBoot; automatic rotation", fillcolor="#e6f5e9"];
+    main [label="Main menu\nSCENE / GAMES / SETUP / TEST", fillcolor="#d4e8fa"];
+    content [label="SCENE / GAMES / TEST\nItem list"];
+    setup [label="SETUP\nBRITE / DIFFO"];
+    active [label="Running animation, game or test\nSingle-click is scene-specific"];
+    value [label="Value editor\nPitch adjusts setting"];
+    ambient -> main [label=" double-click either way", dir=both];
+    main -> content [label=" single ↓ / double ↑", dir=both]; main -> setup [label=" single ↓ / double ↑", dir=both];
+    content -> active [label=" single ↓ / double ↑", dir=both]; setup -> value [label=" single ↓ / double ↑", dir=both];
+    {rank=same; content; setup} {rank=same; active; value}
+
+}

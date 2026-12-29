@@ -7,7 +7,6 @@ void MarbleMazeScene::begin() {
     uint32_t now = millis();
     lastRenderMs_ = now;
     lastPhysicsMs_ = now;
-    bestTimeMs_ = 0;
     marbleEngine_.reset();
     marbleEngine_.setDrag(1.0);
     initializeBoard();
@@ -35,7 +34,6 @@ void MarbleMazeScene::onSingleClick() {
     
     if (state_ == State::Playing) {
         currentLevel_ = (currentLevel_ + 1) % Mazes::NUM_LEVELS;
-        bestTimeMs_ = 0;
     }
 
     loadMaze(Mazes::levels[currentLevel_]);
@@ -184,8 +182,8 @@ void MarbleMazeScene::checkMarbleLocation() {
 
         case CellType::Finish:
             roundTimeMs_ = millis() - roundStartMs_;
-            if(bestTimeMs_ == 0 || roundTimeMs_ < bestTimeMs_) {
-                bestTimeMs_ = roundTimeMs_;
+            if(bestTimeMs_[currentLevel_] == 0 || roundTimeMs_ < bestTimeMs_[currentLevel_]) {
+                bestTimeMs_[currentLevel_] = roundTimeMs_;
             }
             state_ = State::Result;
             break;
@@ -208,13 +206,12 @@ void MarbleMazeScene::renderScore(PixelFramebuffer& fb) {
     drawCentered(fb, "TIME",22, c_.blue);
     snprintf(str, sizeof(str), "Y:%d", roundTimeMs_/1000);
     drawCentered(fb, str, 12, c_.green);
-    snprintf(str, sizeof(str), "B:%d", bestTimeMs_/1000);
+    snprintf(str, sizeof(str), "B:%d", bestTimeMs_[currentLevel_]/1000);
     drawCentered(fb, str, 2, c_.yellow);
 }
 
 void MarbleMazeScene::renderGameOver(PixelFramebuffer& fb) {
 
-    char str[8];
     drawCentered(fb, "FELL",22, c_.darkred);
     drawCentered(fb, "INTO", 13, c_.darkred);
     drawCentered(fb, "HOLE!", 4, c_.darkred);
@@ -225,10 +222,18 @@ void MarbleMazeScene::render(PixelFramebuffer& fb) {
     const uint32_t now = millis();
 
     if(state_ == State::Playing) {
-        while (state_ == State::Playing && now - lastPhysicsMs_ >= PHYSICS_PERIOD_MS) {
+        // Additional protection on millis underflow.  Never allow an animation to lock
+        // out the processor having to catch up on an arbitrarily large backlog.
+        constexpr int MAX_CATCHUP_STEPS = 5;
+        int steps = 0;
+
+        while (state_ == State::Playing && now - lastPhysicsMs_ >= PHYSICS_PERIOD_MS && steps < MAX_CATCHUP_STEPS) {
             lastPhysicsMs_ += PHYSICS_PERIOD_MS;
             marbleEngine_.update(PHYSICS_PERIOD_MS / 1000.0f);
             checkMarbleLocation();
+        }
+        if (now - lastPhysicsMs_ >= PHYSICS_PERIOD_MS) {
+            lastPhysicsMs_ = now;
         }
     }
     if (now - lastRenderMs_ < RENDER_PERIOD_MS)

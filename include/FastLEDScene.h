@@ -11,7 +11,7 @@
 
 class FastLEDScene : public Scene {
 public:
-    explicit FastLEDScene(GraphicsAnimations& animations);
+    explicit FastLEDScene();
     const char* name() const override { return "F.LED"; }
     void begin() override;
     void onSingleClick() override;

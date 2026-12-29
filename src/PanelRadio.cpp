@@ -3,9 +3,9 @@
 
 PanelRadio *PanelRadio::instance = nullptr;
 
-bool PanelRadio::begin(const uint8_t panelMac[6])
+bool PanelRadio::begin(const uint8_t wandMac[6])
 {
-    memcpy(peerMac, panelMac, 6);
+    memcpy(peerMac, wandMac, 6);
 
     // ESP-NOW can operate through the station interface.
     WiFi.mode(WIFI_STA);
@@ -48,7 +48,6 @@ bool PanelRadio::begin(const uint8_t panelMac[6])
         return false;
     }
 
-    initialized = true;
     return true;
 }
 
@@ -95,6 +94,10 @@ bool PanelRadio::processPacket( const WandPacket& packet, GestureEvent& event) {
     }
 
    // Serial.print("eS = "); Serial.print(packet.eventSequence); Serial.print("  lEs = "); Serial.println(lastEventSequence);
+
+   // We are only using equality with lastEventSequence to dedupe the
+   // immediate repeat. It does not reject reordered older sequence values.
+   // If repeated/reordered events are observed, consider a wrap-aware ordering policy
     if (packet.eventSequence == lastEventSequence) {
         return false;
     }

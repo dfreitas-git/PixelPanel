@@ -1,0 +1,21 @@
+digraph PondFlow {
+
+graph [bgcolor="#ffffff", pad=0.18, nodesep=0.34, ranksep=0.42, fontname="DejaVu Sans", fontsize=12];
+node [shape=box, style="rounded,filled", fillcolor="#eaf1f7", color="#52758d", fontname="DejaVu Sans", fontsize=12, margin="0.14,0.10", penwidth=1.25, fontcolor="#182c3b"];
+edge [color="#50697b", fontname="DejaVu Sans", fontsize=10, fontcolor="#314b5d", arrowsize=0.7, penwidth=1.3];
+
+    waves [label="Five base waves"];
+    ripple [label="Thrust / skip\nRadial ripple buffer", fillcolor="#e6f5e9"];
+    height [label="32 × 32 height field\nSum including one-pixel halo", fillcolor="#d4e8fa"];
+    shade [label="Select color mode\nHeight / slope / hybrid"];
+    palette [label="Palette + intensity"];
+    shimmer [label="Four shimmer waves\nThreshold + cubic highlight"];
+    water [label="30 × 30 water image", shape=cylinder, style=filled];
+    bubbles [label="Swipe bubbles\nAging particle pool", fillcolor="#e6f5e9"];
+    compose [label="Additive bubble overlay"];
+    fb [label="Panel framebuffer", shape=cylinder, style=filled];
+    waves -> height; ripple -> height; height -> shade -> palette -> water;
+    shimmer -> water [label=" highlight"]; water -> compose; bubbles -> compose; compose -> fb;
+    {rank=same; waves; ripple} {rank=same; palette; shimmer} {rank=same; water; bubbles}
+
+}

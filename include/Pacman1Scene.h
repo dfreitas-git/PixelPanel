@@ -11,8 +11,6 @@ public:
 
     const char* name() const override { return "PAC"; }
 
-    void begin() override;
-
     void processPose(const WandPacket& packet) override;
     void processGesture(const GestureEvent& event) override;
 

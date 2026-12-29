@@ -9,9 +9,7 @@ class FireworksScene : public Scene {
 public:
     explicit FireworksScene(GraphicsAnimations& animations);
 
-    const char* name() const {
-        return "FIREW";
-    }
+    const char* name() const override { return "FIREW"; }
 
     void begin() override;
 

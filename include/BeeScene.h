@@ -40,14 +40,9 @@ private:
     static constexpr uint32_t RENDER_PERIOD_MS = 20;
     uint32_t lastRenderMs_ = 0;
 
-    // How long it takes to display final scrolling text for the scene
-    uint32_t scrollDurationMs_ = 0;  
-
     struct Character {
         float x = 0.0f;
         float y = 0.0f;
-        float vx = 0.0f;
-        float vy = 0.0f;
         const CharacterSprites::Animation* animation = nullptr;
         uint8_t frameIndex = 0;
         uint32_t lastFrameMs = 0;
@@ -111,7 +106,6 @@ private:
     void aimBee(Bee& bee, float targetX, float targetY, float speed);
     void updateBees(float dt);
     void renderBees(PixelFramebuffer& fb);
-    void drawCentered(PixelFramebuffer& fb, const char* text, int y, MyRGB color);
     void updateCamera();
     void setState(SceneState newState, uint32_t now);
     void setAnimation( Character& ch, const CharacterSprites::Animation& animation, uint32_t now);

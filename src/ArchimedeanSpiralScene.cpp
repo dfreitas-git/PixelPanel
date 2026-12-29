@@ -30,7 +30,6 @@ void ArchimedeanSpiralScene::updateAnimation() {
 
     if (now - lastUpdateMs_ >= animatePeriod) {
         lastUpdateMs_ = now;
-        ccpIndex_ += animateIncrement_;
 
         // Move the color-change-index when we see a tick transition
         ccpIndex_ += animateIncrement_;

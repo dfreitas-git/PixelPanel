@@ -6,13 +6,19 @@ void PanelController::processPose(const WandPacket& packet) {
 }
 
 void PanelController::addScene(Scene& scene) {
-    if (sceneCount < MAX_SCENES)
+    if (sceneCount < MAX_SCENES) {
         scenes[sceneCount++] = &scene;
+    } else {
+        Serial.println(F("Error: addScene trying to exceed MAX_SCENES.  Scene not added"));
+    }
 }
 
 void PanelController::addGames(Scene& game) {
-    if (gamesCount < MAX_GAMES)
+    if (gamesCount < MAX_GAMES) {
         games[gamesCount++] = &game;
+    } else {
+        Serial.println(F("Error: addGames trying to exceed MAX_GAMES.  Game not added"));
+    }
 }
 
 void PanelController::deactivateScene() {
@@ -34,7 +40,7 @@ void PanelController::selectGames(uint8_t index)
         return;
 
     activeGamesIndex = index;
-    setActiveGames(*games[index]);
+    setActiveScene(*games[index]);
 }
 
 void PanelController::setActiveScene(Scene& scene) {
@@ -42,14 +48,6 @@ void PanelController::setActiveScene(Scene& scene) {
         return;
 
     activeScene = &scene;
-    activeScene->begin();
-}
-
-void PanelController::setActiveGames(Scene& game) {
-    if (activeScene == &game)
-        return;
-
-    activeScene = &game;
     activeScene->begin();
 }
 

@@ -10,7 +10,6 @@ void MarshmallowRoastScene::begin() {
     lastRenderMs_ = now;
     lastPhysicsMs_ = now;
     lastFireMs_ = now;
-    bestTimeMs_ = 0;
 
     updateStick();
     updateFire();
@@ -500,14 +499,11 @@ void MarshmallowRoastScene::drawCentered(PixelFramebuffer& fb, const char* text,
 }
 
 void MarshmallowRoastScene::updateFlare(uint32_t now) {
-    constexpr uint32_t RISE_MS = 200;
-    constexpr uint32_t HOLD_MS = 600;
-    constexpr uint32_t FALL_MS = 1000;
 
     if (!flareActive_) {
         fireIntensity_ = 1.0f;
 
-        if (now >= nextFlareMs_) {
+        if(nextFlareMs_ - int(now) <= 0) {
             flareActive_ = true;
             flareStartMs_ = now;
         }

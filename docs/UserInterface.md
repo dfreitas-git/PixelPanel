@@ -2,53 +2,97 @@
 
 [Back to documentation roadmap](../README.md#documentation-roadmap)
 
-## User Interface
+## Quick start
 
-The user interface uses the wireless wand's pose and buttonClicks to navigate a multi-level menu system
-displayed on the PixelPanel.  The PixelPanel is only large enough to display four lines, each with five
-characters.  The active menu item is displayed in green, with the other lines display in white.
+1. Power the panel. It starts automatically rotating through Ambient animations.
+2. With the wand powered and linked, double-click the button to display the main menu.
+3. Tilt the wand (pitch) up or down, then return toward horizontal to move
+   the green highlight. Single-click to enter the highlighted item.
+4. Use the controls described in [Scenes and games](ScenesAndGames.md).
+5. Double-click to return to the previous menu. Double-click on the main menu
+   to return to Ambient mode.
 
-The wand pitch control scrolls the current menu item up or down.  If there are more than four lines
-in a given menu, a sliding window of four lines is used.  A menu marker of two-dots is displayed at
-the top or the bottom of the display if there are off-screen menu lines. 
+![Mode transitions](images/Navigation.svg)
 
-To move up/down by one line, pitch the wand up/down then back to neutral (zero degree pitch).
-Holding the wand pitched up or down continuously for greater than one second will cause the scrolling to 
-continue automatically.  Scrolling speed may be increased by pitching the wand up/down by greater than 
-45 degrees.  Return to neutral pitch to stop scrolling.
- 
-The wand has one push-button switch.  This button can be singleClicked or doubleClicked.  SingleClick
-selects the current item, or pushes into a sub-menu if one exists.  DoubleClick pops back up one level
-in the menu.   Double clicking from the top level menu screen puts the PixelPanel into 
-["Ambient Mode"](./SoftwareArchitecture.md#notable-items).
+The four main menu labels are `SCENE`, `GAMES`, `SETUP` and `TEST`. Each
+opens a list. Selecting a scene, game or test runs that item; selecting
+a SETUP item opens a numeric value editor. Double-click returns from
+an active item or editor to its list, then from the list to the main menu.
 
-The user interface also includes two hardware potentiometers that control diffuser minimum-space
-and LED brightness.  The diffuser minimum-space control is intended to set the closest distance that 
-the diffuser can move toward the LEDs.  A scene may choose to increase the distance using its
-preferredDiffuserPosition() method.  The LED brightness control sets the maximum brightness the panel
-will display.  It is intended to be used as a global brightness control that affects all scenes.
+## Navigation and display
 
-The PanelMenu class handles the main menu navigation, page scrolling, pushing/popping, menu-page selection.
+The original display font uses six columns per character and seven rows per
+line, allowing five characters per line and four lines. The selected item is
+green; other items are dim white. Two green dots at the top or bottom
+indicate additional items outside the four-row visible window. Lists wrap
+at their ends. Menu navigation uses pitch only; roll has no effect.
 
-The PanelController class handles actual scene/game selection, setting software controlled diffuser 
-distance and LED brightness, passing singleClick, gesture-events and render-requests to the activeScene.  
-It is also where the arrays of pointers to the scene and game objects lives.
+| Action | Current firmware response |
+| --- | --- |
+| Return near neutral (within 15°) after entry or release | Arm navigation for a new movement |
+| Pitch past 20° | One step up/down |
+| Keep pitch engaged for 1 second | Begin repeating |
+| Continue to hold | One step every 300 ms |
+| Hold beyond 45° after repeat starts | One step every 100 ms |
+| Return toward neutral | Stop repeating |
+| Single-click in a list | Enter item |
+| Double-click in an editor or running scene | Return to its list |
 
- 
-## Notable Items
+The two thresholds implement **hysteresis**: motion must pass 20° to start
+and return within 15° to release. A direction reversal without first
+returning to neutral requires rearming. This prevents menu chatter due to
+small pose fluctuations. Navigation is reset after entering or leaving a view,
+so a tilted wand does not immediately scroll the newly selected list.
+These values are in [PanelMenu.h](../include/PanelMenu.h).
 
-- The PixelPanel diffuser is automatically adjusted back to minimum distance for displaying clear text
- then will return to the scene specified distance once returning to the scene animation.
+## Brightness and diffuser
 
-- The diffuser and LED brightness have a hierarchy of controls - The highest priority is the hardware
-potentiometers, which set global limits, then each scene may set its preferred 
-diffuser-distance/brightness-level.  A good way to experiment with the diffuser setting for a scene is
-to set  the scene's preferredDiffuserPosition() to 0, then you can use the potentiometer to vary the 
-diffuser from minimum to maximum to see what setting looks the best, then go back and update the 
-preferredDiffuserPosition() to that setting.
+The two physical potentiometers and two SETUP menu values have different
+roles. All settings are percentages (not measured light output or millimeters).
 
-- Some scenes/games accept pitch/roll pose and gestures (swipe/thrustIn/Out) as controls to modify 
-the scene behavior or get user input.  For example, the thrustIn is used in pond scene to start a ripple
-in the water whereas a "swipe" gesture creates a streak of bubbles across the water.   Roll left/right,
-and pitch up/down, in the PixelMarble game, tilts the virtual table affecting the direction of the
-rolling marbles.
+| Control | Meaning |
+| --- | --- |
+| Brightness pot | Global maximum RGB scale |
+| SETUP → BRITE (0–100) | Additional global maximum RGB scale |
+| Diffuser pot | Minimum allowed diffuser spacing |
+| SETUP → DIFFO (−100 to +100) | Signed adjustment added to the active scene's preferred spacing |
+
+The effective brightness scale is the **smaller** of the brightness pot
+and BRITE setting. `PixelOutput` multiplies each color channel by this
+percentage after rendering. Scenes can choose their own RGB values; there
+is no separate scene brightness override in the `Scene` interface.
+
+For a running scene:
+
+```text
+request = preferredDiffuserPosition() + DIFFO
+applied = max(minimum-safe pot, clamp(request, 0, 100))
+```
+
+For menus and the value editor the request is zero, so the screen goes to
+the pot-defined minimum, ignoring DIFFO. Changes are applied automatically,
+including when the preferred setting changes within FastLEDScene.
+The diffuser pot has an ADC-change filter (100 counts); redundant I²C
+servo writes are avoided. A high minimum-pot setting prevents the scene
+from requesting less blur.
+
+To tune the appearance of a scene, set DIFFO to zero and temporarily set its
+`preferredDiffuserPosition()` to zero. Sweep the minimum-distance pot and
+observe the display; then use the preferred setting that gives the desired
+result and restore the pot to the calibrated minimum. This method works
+because the physical pot sets a lower bound, not because it overrides the
+scene directly.
+
+## Input handoff
+
+`PanelMenu` tracks page/view state and returns `MenuAction` values to
+`main.cpp`; it does not manipulate the hardware or select scene objects itself.
+The coordinator applies actions through `PanelController`. When a scene
+is running, continuous pose and non-button gestures go through the controller
+to that scene. A single-click becomes `onSingleClick()`; double-click is
+reserved for application navigation.
+
+Ambient mode differs from selecting `F.LED` through the SCENE list:
+Ambient mode ignores single-clicks, pose and gestures while rotating
+automatically. Manual `F.LED` uses single-click to advance and passes
+gestures to the current effect; it does not auto-rotate.

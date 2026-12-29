@@ -1,6 +1,9 @@
 
 #include "OscilloscopeScene.h"
 
+void OscilloscopeScene::begin() {
+    mode_ = Mode::PhaseSum;
+}
 
 void OscilloscopeScene::onSingleClick() { 
     switch (mode_) {

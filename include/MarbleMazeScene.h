@@ -1,10 +1,4 @@
 
-#pragma once
-#include <Arduino.h>
-#include "Scene.h"
-#include "graphicsPrimitives.h"
-#include "MarbleEngine.h"
-
 /*
     MarbleMazeScene implements a maze board that the user will guide a marble around
     by tilting the board using pose controls (roll/pitch).  Watch out for the open holes (in red).
@@ -12,10 +6,18 @@
     for the PixelMarblesScene.
 
     Single click while in a maze scene will rotate you to a new maze.
-    Single click while in the resutls or gameOver screen will restart the current maze over.
+    Single click while in the results or gameOver screen will restart the current maze over.
 
     See mazes.h for software architecture diagram
 */
+
+#pragma once
+#include <Arduino.h>
+#include "Scene.h"
+#include "graphicsPrimitives.h"
+#include "MarbleEngine.h"
+#include "mazes.h"
+
 
 class MarbleMazeScene : public Scene {
 public:
@@ -62,7 +64,7 @@ private:
                "Max marble displacement exceeds one pixel per physics cycle");
     uint32_t lastPhysicsMs_ = 0;
     uint32_t roundStartMs_ = 0;
-    int bestTimeMs_ = 0;
+    uint32_t bestTimeMs_[Mazes::NUM_LEVELS] = {};
     int roundTimeMs_ = 0; 
     uint32_t lastRenderMs_ = 0;
     int currentLevel_ = 0;

@@ -2,7 +2,6 @@
 #include <Arduino.h>
 #include <FastLED.h>
 #include <Scene.h>
-#include <graphicsAnimations.h>
 
 class FastLEDAnimation {
 public:

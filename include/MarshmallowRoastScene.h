@@ -107,7 +107,7 @@ private:
     uint32_t lastFireMs_ = 0;
     uint32_t lastParticleMs_ = 0;
     uint32_t lastParticleInitMs_ = 0;
-    uint32_t nextFlareMs_ = 0;
+    int nextFlareMs_ = 0;
     uint32_t flareStartMs_ = 0;
     bool flareActive_ = false;
 
@@ -182,8 +182,9 @@ private:
 
     static constexpr uint32_t FLARE_MIN_INTERVAL_MS = 1000;
     static constexpr uint32_t FLARE_MAX_INTERVAL_MS = 4000;
-    static constexpr uint32_t FLARE_DURATION_MS = 800;
-    static constexpr uint32_t FLARE_RECOVERY_MS = 1000;
+    static constexpr uint32_t RISE_MS = 200;
+    static constexpr uint32_t HOLD_MS = 600;
+    static constexpr uint32_t FALL_MS = 1000;
     static constexpr float FLARE_PEAK_INTENSITY = 3.5f;
 
 };

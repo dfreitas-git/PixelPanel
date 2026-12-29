@@ -35,17 +35,17 @@ private:
     ReflectingPondCore pond;
     ReflectingPondCore::Color pixels[30][30];
 
+    // For the swipe bubble-field
     Bubble bubbles[MAX_BUBBLES] = {};
     int nextBubble = 0;
-
     bool bubbleRunning = false;
     uint32_t bubbleStartMs = 0;
     float bubbleDirection = 0.0f;
     int nextBubbleStep = 0;
-
     void addBubbleCluster(float x, float y, uint32_t now);
     void renderBubbles(uint32_t now);
 
+    // For the skipping-stone ripples
     float skipDirection = 0.0f;
     bool skipRunning = false;
     uint8_t skipIndex = 0;

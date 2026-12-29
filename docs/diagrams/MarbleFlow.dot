@@ -1,0 +1,25 @@
+digraph MarbleFlow {
+
+graph [bgcolor="#ffffff", pad=0.18, nodesep=0.34, ranksep=0.42, fontname="DejaVu Sans", fontsize=12];
+node [shape=box, style="rounded,filled", fillcolor="#eaf1f7", color="#52758d", fontname="DejaVu Sans", fontsize=12, margin="0.14,0.10", penwidth=1.25, fontcolor="#182c3b"];
+edge [color="#50697b", fontname="DejaVu Sans", fontsize=10, fontcolor="#314b5d", arrowsize=0.7, penwidth=1.3];
+
+    pose [label="Roll / pitch\nDeadband + acceleration", fillcolor="#e6f5e9"];
+    step [label="Fixed 10 ms physics step"];
+    next [label="For each marble\nAcceleration / drag / speed clamp"];
+    x [label="Attempt X", shape=diamond, style=filled, fillcolor="#fdf3dc"];
+    mx [label="Move X\nUpdate occupancy"];
+    bx [label="Blocked: damp vx\nPossible Y deflection"];
+    y [label="Clamp vy / attempt Y", shape=diamond, style=filled, fillcolor="#fdf3dc"];
+    my [label="Move Y\nUpdate occupancy"];
+    by [label="Blocked: damp vy\nPossible X deflection"];
+    more [label="More marbles?", shape=diamond, style=filled, fillcolor="#fdf3dc"];
+    done [label="Physics step complete\nMaze checks cell after step", fillcolor="#d4e8fa"];
+    pose -> step -> next -> x;
+    x -> mx [label=" free"]; x -> bx [label=" blocked"];
+    mx -> y; bx -> y;
+    y -> my [label=" free"]; y -> by [label=" blocked"];
+    my -> more; by -> more; more -> next [label=" yes", constraint=false];
+    more -> done [label=" no"]; {rank=same; mx; bx} {rank=same; my; by}
+
+}

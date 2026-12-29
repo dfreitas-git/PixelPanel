@@ -1,0 +1,22 @@
+digraph SceneHierarchy {
+
+graph [bgcolor="#ffffff", pad=0.18, nodesep=0.34, ranksep=0.42, fontname="DejaVu Sans", fontsize=12];
+node [shape=box, style="rounded,filled", fillcolor="#eaf1f7", color="#52758d", fontname="DejaVu Sans", fontsize=12, margin="0.14,0.10", penwidth=1.25, fontcolor="#182c3b"];
+edge [color="#50697b", fontname="DejaVu Sans", fontsize=10, fontcolor="#314b5d", arrowsize=0.7, penwidth=1.3];
+
+    main [label="main.cpp\nConstructs scene objects\nRegisters references", fillcolor="#d4e8fa"];
+    ctrl [label="PanelController\nScene* scenes[] / games[]\nOne activeScene pointer"];
+    base [label="Scene\nVirtual interface\nname() / render() required", fillcolor="#e6f5e9"];
+    simple [label="Simple scenes\nCheckerboard, Eyeballs,\nStars, Pacman, Fireworks"];
+    complex [label="Other scenes\nPond, Spiral, Scope,\nMarbles, Bee"];
+    games [label="Games\nBUMPR, ROAST, MAZE"];
+    special [label="TestScene\nFastLEDScene"];
+    main -> ctrl [label=" registers"];
+    ctrl -> base [label=" virtual dispatch"];
+    base -> simple [dir=back, arrowtail=empty, label=" derives"];
+    base -> complex [dir=back, arrowtail=empty];
+    base -> games [dir=back, arrowtail=empty];
+    base -> special [dir=back, arrowtail=empty];
+    {rank=same; simple; complex; games; special}
+
+}

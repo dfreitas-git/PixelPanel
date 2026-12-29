@@ -21,6 +21,7 @@ class OscilloscopeScene : public Scene {
 public:
     explicit OscilloscopeScene(GraphicsPrimitives& graphics) : graphics_(graphics) {}
     const char* name() const override { return "SCOPE"; }
+    void begin() override;
     void onSingleClick() override;
     void processPose(const WandPacket& packet) override;
     void render(PixelFramebuffer& framebuffer) override;

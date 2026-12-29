@@ -3,7 +3,6 @@
 
 #include <Arduino.h>
 #include "PixelFramebuffer.h"
-#include "PanelController.h"
 #include <driver/rmt.h>
 
 class PixelOutput {

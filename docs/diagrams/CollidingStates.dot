@@ -1,0 +1,22 @@
+digraph CollidingStates {
+
+graph [bgcolor="#ffffff", pad=0.18, nodesep=0.34, ranksep=0.42, fontname="DejaVu Sans", fontsize=12];
+node [shape=box, style="rounded,filled", fillcolor="#eaf1f7", color="#52758d", fontname="DejaVu Sans", fontsize=12, margin="0.14,0.10", penwidth=1.25, fontcolor="#182c3b"];
+edge [color="#50697b", fontname="DejaVu Sans", fontsize=10, fontcolor="#314b5d", arrowsize=0.7, penwidth=1.3];
+
+    ready [label="Ready\n3 s countdown", fillcolor="#e6f5e9"];
+    play [label="Playing\nEvaluate analytic positions"];
+    result [label="Result (1.7 s)\nScore or MISS!"];
+    retry [label="Retry (7 s)\nCLICK TO RETRY", fillcolor="#fdf3dc", color="#b58735"];
+    over [label="GameOver\nTotal + best", fillcolor="#d4e8fa"];
+    ready -> play [label=" countdown done"];
+    play -> result [label=" thrust or timeout"];
+    result -> ready [label=" success, next level", constraint=false];
+    result -> retry [label=" miss"];
+    result -> over [label=" final success"];
+    retry -> ready [label=" single-click\n same level", constraint=false];
+    retry -> over [label=" timeout"];
+    over -> ready [label=" single-click\n new game", constraint=false];
+    {rank=same; retry; over}
+
+}

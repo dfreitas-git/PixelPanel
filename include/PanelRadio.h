@@ -10,11 +10,7 @@
 
 class PanelRadio {
 public:
-    bool begin(const uint8_t panelMac[6]);
-
-    const WandPacket &getPacket() const {
-        return panelPacket;
-    }
+    bool begin(const uint8_t wandMac[6]);
 
     bool getNextPacket(WandPacket& packet);
 
@@ -29,7 +25,6 @@ private:
 
     // For the ESP-NOW radio
     uint8_t peerMac[6];
-    bool initialized = false;
     uint32_t lastSessionId = 0;
     uint32_t lastEventSequence = 0;
     bool sessionInitialized = false;
